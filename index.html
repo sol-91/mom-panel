@@ -5,10 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14161c">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="엄마 패널">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>엄마 패널</title>
 <style>
+  /* 크기 단위: 800×400 화면 기준 1px. 실제 화면에 맞춰 전체가 같은 비율로 줄고 늘어서 한 화면에 딱 들어온다. */
+  :root { --u: min(calc(100vw / 800), calc(100vh / 400)); }
+  @supports (height: 100svh) { :root { --u: min(calc(100vw / 800), calc(100svh / 400)); } }
   :root {
     --bg: #14161c; --card: #1e2129; --card2: #262a34; --line: #2e3340;
     --text: #f5f3ee; --dim: #a7adb8; --accent: #ffb86b; --green: #5fd38d; --blue: #6cb4ff; --red: #ff6b6b; --yellow: #ffd166;
@@ -17,147 +24,148 @@
   html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
     font-family: "Noto Sans KR", "Apple SD Gothic Neo", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
   button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
-  input, textarea, select { font-family: inherit; font-size: 16px; }
+  input, textarea, select { font-family: inherit; font-size: calc(16 * var(--u)); }
 
-  #app { height: 100%; padding: 10px; display: grid; gap: 10px;
-    grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: minmax(0, 1fr) 72px; }
-  .card { background: var(--card); border-radius: 20px; padding: 14px 16px; min-height: 0; overflow: hidden; position: relative; }
-  .title { font-size: 14px; color: var(--dim); margin-bottom: 6px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
+  #app { height: 100%; height: 100svh; padding: calc(10 * var(--u)); display: grid; gap: calc(10 * var(--u));
+    grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: minmax(0, 1fr) calc(72 * var(--u)); }
+  .card { background: var(--card); border-radius: calc(20 * var(--u)); padding: calc(14 * var(--u)) calc(16 * var(--u)); min-height: 0; overflow: hidden; position: relative; }
+  .title { font-size: calc(14 * var(--u)); color: var(--dim); margin-bottom: calc(6 * var(--u)); font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
 
   /* 시계·날씨 */
   #clockCard { display: flex; flex-direction: column; }
-  #clock { font-size: 66px; font-weight: 300; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
-  #ampm { font-size: 20px; color: var(--dim); margin-right: 4px; letter-spacing: 0; }
-  #date { font-size: 21px; margin-top: 6px; }
-  .wx { display: flex; align-items: center; gap: 12px; margin-top: auto; }
-  #wIcon { font-size: 42px; line-height: 1; }
-  #wTemp { font-size: 40px; font-weight: 600; line-height: 1; }
-  #wDesc { font-size: 15px; color: var(--dim); margin-top: 4px; }
-  .pm { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .chip { font-size: 15px; padding: 4px 10px; border-radius: 99px; background: var(--card2); font-weight: 600; }
-  #umbrella { margin-top: 8px; font-size: 16px; color: var(--yellow); font-weight: 600; display: none; }
+  #clock { font-size: calc(66 * var(--u)); font-weight: 300; line-height: 1; letter-spacing: -calc(2 * var(--u)); font-variant-numeric: tabular-nums; }
+  #ampm { font-size: calc(20 * var(--u)); color: var(--dim); margin-right: calc(4 * var(--u)); letter-spacing: 0; }
+  #date { font-size: calc(21 * var(--u)); margin-top: calc(6 * var(--u)); }
+  .wx { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-top: auto; }
+  #wIcon { font-size: calc(42 * var(--u)); line-height: 1; }
+  #wTemp { font-size: calc(40 * var(--u)); font-weight: 600; line-height: 1; }
+  #wDesc { font-size: calc(15 * var(--u)); color: var(--dim); margin-top: calc(4 * var(--u)); }
+  .pm { display: flex; gap: calc(6 * var(--u)); margin-top: calc(10 * var(--u)); flex-wrap: wrap; }
+  .chip { font-size: calc(15 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(99 * var(--u)); background: var(--card2); font-weight: 600; }
+  #umbrella { margin-top: calc(8 * var(--u)); font-size: calc(16 * var(--u)); color: var(--yellow); font-weight: 600; display: none; }
 
   /* 사진 */
   #photoCard { padding: 0; background: #0c0d10; }
   .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
   .ph.on { opacity: 1; }
   #photoEmpty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
-    color: var(--dim); font-size: 16px; text-align: center; gap: 8px; }
+    color: var(--dim); font-size: calc(16 * var(--u)); text-align: center; gap: calc(8 * var(--u)); }
 
   /* 오른쪽 */
-  #right { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  #ddayCard { flex: 0 0 auto; padding-bottom: 10px; }
-  .dd { display: flex; justify-content: space-between; align-items: center; font-size: 17px; padding: 2px 0; gap: 8px; }
+  #right { display: flex; flex-direction: column; gap: calc(10 * var(--u)); min-height: 0; }
+  #ddayCard { flex: 0 0 auto; padding-bottom: calc(10 * var(--u)); }
+  .dd { display: flex; justify-content: space-between; align-items: center; font-size: calc(17 * var(--u)); padding: calc(2 * var(--u)) 0; gap: calc(8 * var(--u)); }
   .dd .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dd .d { font-weight: 700; color: var(--accent); white-space: nowrap; }
   .dd .d.today { color: var(--red); }
   #transitCard { flex: 1; display: flex; flex-direction: column; }
   #transit { overflow-y: auto; flex: 1; }
-  .stop { margin-bottom: 8px; }
-  .stop h4 { font-size: 15px; color: var(--dim); font-weight: 600; margin-bottom: 2px; }
-  .arr { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: 17px; padding: 3px 0; align-items: baseline; }
-  .arr b { color: var(--blue); min-width: 44px; }
+  .stop { margin-bottom: calc(8 * var(--u)); }
+  .stop h4 { font-size: calc(15 * var(--u)); color: var(--dim); font-weight: 600; margin-bottom: calc(2 * var(--u)); }
+  .arr { display: grid; grid-template-columns: auto 1fr; gap: calc(10 * var(--u)); font-size: calc(17 * var(--u)); padding: calc(3 * var(--u)) 0; align-items: baseline; }
+  .arr b { color: var(--blue); min-width: calc(44 * var(--u)); }
   .arr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .arr .soon { color: var(--green); font-weight: 700; }
-  .muted { color: var(--dim); font-size: 15px; }
+  .muted { color: var(--dim); font-size: calc(15 * var(--u)); }
 
   /* 하단 버튼 */
-  #dock { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; gap: 10px; }
+  #dock { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; gap: calc(10 * var(--u)); }
   #btnMic { background: var(--accent); color: #241a0f; }
   #btnMic:active { background: #ffcf9a; }
   /* 음성 */
   #voice { position: fixed; inset: 0; z-index: 35; background: rgba(10,11,15,.94); display: none; flex-direction: column;
-    align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; }
+    align-items: center; justify-content: center; gap: calc(10 * var(--u)); padding: calc(16 * var(--u)); text-align: center; }
   #voice.open { display: flex; }
-  #vMic { width: 84px; height: 84px; border-radius: 50%; background: var(--accent); font-size: 40px; display: flex;
+  #vMic { width: calc(84 * var(--u)); height: calc(84 * var(--u)); border-radius: 50%; background: var(--accent); font-size: calc(40 * var(--u)); display: flex;
     align-items: center; justify-content: center; }
   #voice.listening #vMic { animation: micPulse 1.2s infinite; }
-  @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(255,184,107,.6); } 100% { box-shadow: 0 0 0 36px rgba(255,184,107,0); } }
-  #vStatus { font-size: 26px; font-weight: 700; }
-  #vHeard { font-size: 22px; color: var(--dim); min-height: 30px; }
-  #vReply { font-size: 24px; color: var(--accent); font-weight: 700; min-height: 32px; max-width: 760px; line-height: 1.4; }
-  #vHelp { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 760px; }
-  #vHelp span { background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 14px; color: var(--dim); }
-  .big { background: var(--card); border-radius: 18px; font-size: 22px; font-weight: 700; display: flex;
-    align-items: center; justify-content: center; gap: 8px; }
+  @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(255,184,107,.6); } 100% { box-shadow: 0 0 0 calc(36 * var(--u)) rgba(255,184,107,0); } }
+  #vStatus { font-size: calc(26 * var(--u)); font-weight: 700; }
+  #vHeard { font-size: calc(22 * var(--u)); color: var(--dim); min-height: calc(30 * var(--u)); }
+  #vReply { font-size: calc(24 * var(--u)); color: var(--accent); font-weight: 700; min-height: calc(32 * var(--u)); max-width: calc(760 * var(--u)); line-height: 1.4; }
+  #vHelp { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); justify-content: center; max-width: calc(760 * var(--u)); }
+  #vHelp span { background: var(--card); border-radius: calc(99 * var(--u)); padding: calc(5 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); color: var(--dim); }
+  .big { background: var(--card); border-radius: calc(18 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 700; display: flex;
+    align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
   .big:active { background: var(--card2); transform: scale(.98); }
   #btnTimer.running { color: var(--accent); }
 
   /* 시트(팝업) */
-  .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: none; flex-direction: column; padding: 14px; gap: 12px; }
+  .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: none; flex-direction: column; padding: calc(14 * var(--u)); gap: calc(12 * var(--u)); }
   .sheet.open { display: flex; }
   .sheetHead { display: flex; justify-content: space-between; align-items: center; }
-  .sheetHead h2 { font-size: 26px; }
-  .close { background: var(--card2); border-radius: 14px; font-size: 20px; padding: 10px 22px; font-weight: 700; }
+  .sheetHead h2 { font-size: calc(26 * var(--u)); }
+  .close { background: var(--card2); border-radius: calc(14 * var(--u)); font-size: calc(20 * var(--u)); padding: calc(10 * var(--u)) calc(22 * var(--u)); font-weight: 700; }
   .sheetBody { flex: 1; overflow-y: auto; min-height: 0; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-  .tile { background: var(--card); border-radius: 18px; padding: 18px; font-size: 22px; font-weight: 700; text-align: left; min-height: 84px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(200 * var(--u)), 1fr)); gap: calc(10 * var(--u)); }
+  .tile { background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(18 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 700; text-align: left; min-height: calc(84 * var(--u)); }
   .tile:active { background: var(--card2); }
-  .tile small { display: block; font-size: 14px; color: var(--dim); font-weight: 400; margin-top: 4px; }
+  .tile small { display: block; font-size: calc(14 * var(--u)); color: var(--dim); font-weight: 400; margin-top: calc(4 * var(--u)); }
 
   /* 타이머 */
-  #tDisp { font-size: 96px; font-weight: 300; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
-  .pill { background: var(--card); border-radius: 16px; font-size: 22px; font-weight: 700; padding: 16px 22px; min-width: 96px; }
+  #tDisp { font-size: calc(96 * var(--u)); font-weight: 300; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .row { display: flex; gap: calc(10 * var(--u)); flex-wrap: wrap; justify-content: center; margin-top: calc(12 * var(--u)); }
+  .pill { background: var(--card); border-radius: calc(16 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 700; padding: calc(16 * var(--u)) calc(22 * var(--u)); min-width: calc(96 * var(--u)); }
   .pill:active { background: var(--card2); }
   .pill.warn { background: #3a2226; color: var(--red); }
 
   /* 알람 */
-  .alarmAdd { background: var(--card); border-radius: 18px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .alarmAdd input[type=time] { font-size: 30px; padding: 6px 10px; border-radius: 12px; border: 0; background: var(--card2); color: var(--text); }
-  .alarmAdd input[type=text] { font-size: 18px; padding: 10px; border-radius: 12px; border: 0; background: var(--card2); color: var(--text); flex: 1; min-width: 120px; }
-  .days { display: flex; gap: 6px; }
-  .day { width: 42px; height: 42px; border-radius: 50%; background: var(--card2); font-size: 17px; font-weight: 700; }
+  .alarmAdd { background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(14 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(10 * var(--u)); align-items: center; }
+  .alarmAdd input[type=time] { font-size: calc(30 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); border-radius: calc(12 * var(--u)); border: 0; background: var(--card2); color: var(--text); }
+  .alarmAdd input[type=text] { font-size: calc(18 * var(--u)); padding: calc(10 * var(--u)); border-radius: calc(12 * var(--u)); border: 0; background: var(--card2); color: var(--text); flex: 1; min-width: calc(120 * var(--u)); }
+  .days { display: flex; gap: calc(6 * var(--u)); }
+  .day { width: calc(42 * var(--u)); height: calc(42 * var(--u)); border-radius: 50%; background: var(--card2); font-size: calc(17 * var(--u)); font-weight: 700; }
   .day.on { background: var(--accent); color: #241a0f; }
-  .alarm { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-top: 10px; }
-  .alarm .t { font-size: 38px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .alarm { display: flex; align-items: center; gap: calc(14 * var(--u)); background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); margin-top: calc(10 * var(--u)); }
+  .alarm .t { font-size: calc(38 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
   .alarm.off .t, .alarm.off .info { opacity: .4; }
-  .alarm .info { flex: 1; font-size: 16px; color: var(--dim); }
-  .alarm .info b { color: var(--text); font-size: 18px; display: block; }
-  .toggle { font-size: 18px; font-weight: 700; padding: 10px 16px; border-radius: 12px; background: var(--card2); }
+  .alarm .info { flex: 1; font-size: calc(16 * var(--u)); color: var(--dim); }
+  .alarm .info b { color: var(--text); font-size: calc(18 * var(--u)); display: block; }
+  .toggle { font-size: calc(18 * var(--u)); font-weight: 700; padding: calc(10 * var(--u)) calc(16 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--card2); }
   .toggle.on { background: var(--green); color: #0d2417; }
-  .del { font-size: 20px; padding: 10px 14px; border-radius: 12px; background: #3a2226; color: var(--red); }
+  .del { font-size: calc(20 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); background: #3a2226; color: var(--red); }
 
   /* 울림 */
   #ring { position: fixed; inset: 0; z-index: 50; background: #2b1a12; display: none; flex-direction: column;
-    align-items: center; justify-content: center; gap: 16px; animation: ringbg 1s infinite; }
+    align-items: center; justify-content: center; gap: calc(16 * var(--u)); animation: ringbg 1s infinite; }
   #ring.open { display: flex; }
   @keyframes ringbg { 50% { background: #4a2a17; } }
-  #ringTitle { font-size: 40px; font-weight: 800; }
-  #ringTime { font-size: 88px; font-weight: 300; }
-  #ring .row button { font-size: 30px; padding: 22px 40px; border-radius: 22px; font-weight: 800; }
+  #ringTitle { font-size: calc(40 * var(--u)); font-weight: 800; }
+  #ringTime { font-size: calc(88 * var(--u)); font-weight: 300; }
+  #ring .row button { font-size: calc(30 * var(--u)); padding: calc(22 * var(--u)) calc(40 * var(--u)); border-radius: calc(22 * var(--u)); font-weight: 800; }
   #ringOff { background: var(--accent); color: #241a0f; }
   #ringSnooze { background: rgba(255,255,255,.12); }
 
   /* 액자 모드 */
   #frame { position: fixed; inset: 0; z-index: 30; background: #000; display: none; }
   #frame.open { display: block; }
-  #frameInfo { position: absolute; left: 24px; bottom: 20px; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
-  #frameClock { font-size: 64px; font-weight: 300; line-height: 1; }
-  #frameDate { font-size: 20px; margin-top: 4px; }
+  #frameInfo { position: absolute; left: calc(24 * var(--u)); bottom: calc(20 * var(--u)); text-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.8); }
+  #frameClock { font-size: calc(64 * var(--u)); font-weight: 300; line-height: 1; }
+  #frameDate { font-size: calc(20 * var(--u)); margin-top: calc(4 * var(--u)); }
 
   /* 기타 */
   #night { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 2s; }
-  #tapHint { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 45; background: var(--accent); color: #241a0f;
-    font-weight: 700; padding: 8px 16px; border-radius: 99px; font-size: 15px; display: none; }
-  #gear { position: fixed; right: 2px; top: 2px; width: 34px; height: 34px; opacity: .25; font-size: 18px; background: none; z-index: 15; }
+  #tapHint { position: fixed; top: calc(10 * var(--u)); left: 50%; transform: translateX(-50%); z-index: 45; background: var(--accent); color: #241a0f;
+    font-weight: 700; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: calc(99 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
+  #gear { position: fixed; right: calc(2 * var(--u)); top: calc(2 * var(--u)); width: calc(34 * var(--u)); height: calc(34 * var(--u)); opacity: .25; font-size: calc(18 * var(--u)); background: none; z-index: 15; }
 
   /* 설정 */
-  .set { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
-  .set h3 { font-size: 17px; margin-bottom: 4px; }
-  .set p { font-size: 13px; color: var(--dim); margin-bottom: 8px; line-height: 1.5; }
-  .set input, .set textarea, .set select { width: 100%; background: var(--card2); border: 1px solid var(--line); color: var(--text);
-    border-radius: 10px; padding: 9px 10px; margin-bottom: 6px; -webkit-user-select: text; user-select: text; }
-  .set textarea { min-height: 84px; font-family: ui-monospace, monospace; font-size: 14px; }
-  .set .two { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .sbtn { background: var(--card2); border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight: 600; margin: 2px 4px 2px 0; }
+  .set { background: var(--card); border-radius: calc(16 * var(--u)); padding: calc(14 * var(--u)); margin-bottom: calc(10 * var(--u)); }
+  .set h3 { font-size: calc(17 * var(--u)); margin-bottom: calc(4 * var(--u)); }
+  .set p { font-size: calc(13 * var(--u)); color: var(--dim); margin-bottom: calc(8 * var(--u)); line-height: 1.5; }
+  .set input, .set textarea, .set select { width: 100%; background: var(--card2); border: calc(1 * var(--u)) solid var(--line); color: var(--text);
+    border-radius: calc(10 * var(--u)); padding: calc(9 * var(--u)) calc(10 * var(--u)); margin-bottom: calc(6 * var(--u)); -webkit-user-select: text; user-select: text; }
+  .set textarea { min-height: calc(84 * var(--u)); font-family: ui-monospace, monospace; font-size: calc(14 * var(--u)); }
+  .set .two { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: calc(6 * var(--u)); }
+  .sbtn { background: var(--card2); border-radius: calc(10 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 600; margin: calc(2 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)) 0; }
   .sbtn.primary { background: var(--accent); color: #241a0f; }
 
-  @media (orientation: portrait) {
-    #app { grid-template-columns: 1fr; grid-template-rows: auto 34vh auto 72px; overflow-y: auto; }
-    #dock { grid-column: 1; }
-  }
+  /* 세로로 들고 있으면 가로로 돌려달라는 안내 (가로 전용 화면) */
+  #rotate { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; font-size: 24px; font-weight: 700; }
+  #rotate .ic { font-size: 72px; display: inline-block; transform: rotate(90deg); }
+  @media (orientation: portrait) { #rotate { display: flex; } }
 </style>
 </head>
 <body>
@@ -184,7 +192,7 @@
       <div id="ddays"></div>
     </div>
     <div class="card" id="transitCard">
-      <div class="title"><span>🚌 도착 정보</span><span id="trUpd" style="font-size:12px;font-weight:400"></span></div>
+      <div class="title"><span>🚌 도착 정보</span><span id="trUpd" style="font-size:calc(12 * var(--u));font-weight:400"></span></div>
       <div id="transit"></div>
     </div>
   </div>
@@ -203,7 +211,7 @@
   <div class="sheetHead"><h2>🎵 음악 듣기</h2><button class="close" data-close>닫기</button></div>
   <div class="sheetBody">
     <div class="grid" id="playlists"></div>
-    <p class="muted" style="margin-top:14px">누르면 Brave에서 열려요. 다 들으면 ◀ 뒤로가기로 이 화면에 돌아오세요. 음악은 계속 나와요.</p>
+    <p class="muted" style="margin-top:calc(14 * var(--u))">누르면 Brave에서 열려요. 다 들으면 ◀ 뒤로가기로 이 화면에 돌아오세요. 음악은 계속 나와요.</p>
   </div>
 </div>
 
@@ -217,7 +225,7 @@
       <input type="text" id="aLabel" placeholder="이름">
       <button class="pill" id="aAdd" style="background:var(--accent);color:#241a0f">추가</button>
     </div>
-    <p class="muted" style="margin-top:8px">요일을 안 고르면 한 번만 울려요. 이 화면이 켜져 있을 때만 울리니, 꼭 필요한 알람은 휴대폰 시계 앱도 같이 쓰세요.</p>
+    <p class="muted" style="margin-top:calc(8 * var(--u))">요일을 안 고르면 한 번만 울려요. 이 화면이 켜져 있을 때만 울리니, 꼭 필요한 알람은 휴대폰 시계 앱도 같이 쓰세요.</p>
     <div id="alarms"></div>
   </div>
 </div>
@@ -250,7 +258,7 @@
       <input type="file" id="cPhotos" accept="image/*" multiple style="display:none">
       <button class="sbtn primary" id="cPhotoAdd">사진 추가</button>
       <button class="sbtn" id="cPhotoClear">사진 모두 지우기</button>
-      <div class="two" style="grid-template-columns:auto 1fr;align-items:center;margin-top:6px"><span style="font-size:14px">넘김 간격(초)</span><input id="cInterval" type="number" min="3"></div>
+      <div class="two" style="grid-template-columns:auto 1fr;align-items:center;margin-top:calc(6 * var(--u))"><span style="font-size:calc(14 * var(--u))">넘김 간격(초)</span><input id="cInterval" type="number" min="3"></div>
     </div>
     <div class="set">
       <h3>📅 다가오는 날</h3>
@@ -284,7 +292,7 @@
       <button class="sbtn" id="cImport">붙여넣기로 가져오기</button>
       <textarea id="cJson" placeholder="여기에 설정 JSON"></textarea>
     </div>
-    <button class="sbtn primary" id="cSave" style="width:100%;padding:16px;font-size:18px">저장</button>
+    <button class="sbtn primary" id="cSave" style="width:100%;padding:calc(16 * var(--u));font-size:calc(18 * var(--u))">저장</button>
   </div>
 </div>
 
@@ -319,6 +327,7 @@
 <div id="night"></div>
 <div id="tapHint">👆 화면을 한 번 눌러주세요 (알람 소리 켜기)</div>
 <button id="gear" aria-label="설정">⚙️</button>
+<div id="rotate"><span class="ic">📱</span><div>폰을 가로로 돌려주세요</div></div>
 
 <script>
 (() => {
@@ -360,6 +369,17 @@ function unlockAudio() {
   if (ac && ac.state === 'suspended') ac.resume();
   $('tapHint').style.display = 'none';
   requestWake();
+  goLandscape();
+}
+/* 첫 터치 때 전체화면 + 가로 고정 (안드로이드 Chrome. 아이폰은 지원 안 함 → 세로 안내 화면으로 대신) */
+let landscapeTried = false;
+function goLandscape() {
+  if (landscapeTried) return; landscapeTried = true;
+  const lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+  const app = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  const de = document.documentElement;
+  if (!app && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).then(lock, lock);
+  else lock();
 }
 document.addEventListener('pointerdown', unlockAudio, true);
 setTimeout(() => { if (!ac) $('tapHint').style.display = 'block'; }, 1500);
@@ -420,7 +440,7 @@ async function loadWeather() {
     const [icon, desc] = WMO[w.current.weather_code] || ['🌡', ''];
     $('wIcon').textContent = icon;
     $('wTemp').textContent = Math.round(w.current.temperature_2m) + '°';
-    $('wDesc').innerHTML = `${esc(desc)} · ${Math.round(w.daily.temperature_2m_min[0])}°/${Math.round(w.daily.temperature_2m_max[0])}°<br><span style="font-size:13px">${esc(name)}</span>`;
+    $('wDesc').innerHTML = `${esc(desc)} · ${Math.round(w.daily.temperature_2m_min[0])}°/${Math.round(w.daily.temperature_2m_max[0])}°<br><span style="font-size:calc(13 * var(--u))">${esc(name)}</span>`;
     $('umbrella').style.display = w.daily.precipitation_probability_max[0] >= 50 ? 'block' : 'none';
     wxData = { desc, temp: Math.round(w.current.temperature_2m), min: Math.round(w.daily.temperature_2m_min[0]),
       max: Math.round(w.daily.temperature_2m_max[0]), rain: w.daily.precipitation_probability_max[0], pm: null };
@@ -602,7 +622,7 @@ function renderAlarms() {
   $('alarms').innerHTML = list.map(a => {
     const [h, m] = a.time.split(':').map(Number);
     return `<div class="alarm ${a.enabled ? '' : 'off'}">
-      <div class="t">${h < 12 ? '<small style="font-size:16px">오전 </small>' : '<small style="font-size:16px">오후 </small>'}${h % 12 || 12}:${pad(m)}</div>
+      <div class="t">${h < 12 ? '<small style="font-size:calc(16 * var(--u))">오전 </small>' : '<small style="font-size:calc(16 * var(--u))">오후 </small>'}${h % 12 || 12}:${pad(m)}</div>
       <div class="info"><b>${esc(a.label || '알람')}</b>${dayText(a.days)}</div>
       <button class="toggle ${a.enabled ? 'on' : ''}" data-t="${a.id}">${a.enabled ? '켜짐' : '꺼짐'}</button>
       <button class="del" data-x="${a.id}">✕</button></div>`;
