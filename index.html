@@ -148,7 +148,11 @@
   #night { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 2s; }
   #tapHint { position: fixed; top: calc(10 * var(--u)); left: 50%; transform: translateX(-50%); z-index: 45; background: var(--accent); color: #241a0f;
     font-weight: 700; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: calc(99 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
-  #gear { position: fixed; right: calc(2 * var(--u)); top: calc(2 * var(--u)); width: calc(34 * var(--u)); height: calc(34 * var(--u)); opacity: .25; font-size: calc(18 * var(--u)); background: none; z-index: 15; }
+  #gear { position: fixed; right: 0; top: 0; width: calc(48 * var(--u)); height: calc(48 * var(--u)); opacity: .3; font-size: calc(20 * var(--u)); background: none; z-index: 15;
+    touch-action: none; -webkit-touch-callout: none; transition: opacity .2s, transform 1.5s; }
+  #gear.hold { opacity: 1; transform: rotate(180deg) scale(1.3); }
+  #gearToast { position: fixed; top: calc(52 * var(--u)); right: calc(10 * var(--u)); z-index: 46; background: var(--card2); color: var(--text);
+    font-weight: 700; padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
 
   /* 설정 */
   .set { background: var(--card); border-radius: calc(16 * var(--u)); padding: calc(14 * var(--u)); margin-bottom: calc(10 * var(--u)); }
@@ -327,6 +331,7 @@
 <div id="night"></div>
 <div id="tapHint">👆 화면을 한 번 눌러주세요 (알람 소리 켜기)</div>
 <button id="gear" aria-label="설정">⚙️</button>
+<div id="gearToast">⚙️ 설정은 톱니를 1.5초 길게 누르세요</div>
 <div id="rotate"><span class="ic">📱</span><div>폰을 가로로 돌려주세요</div></div>
 
 <script>
@@ -707,9 +712,22 @@ $('btnFrame').addEventListener('click', () => {
 $('frame').addEventListener('click', () => $('frame').classList.remove('open'));
 
 /* ================= 설정 (톱니 1.5초 길게 누르기) ================= */
-let gearT = null;
-$('gear').addEventListener('pointerdown', () => { gearT = setTimeout(openSettings, 1500); });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('gear').addEventListener(ev, () => clearTimeout(gearT)));
+/* 손가락이 살짝 움직이거나 브라우저가 터치를 취소(pointercancel)해도 끊기지 않도록 손 뗄 때(pointerup)만 취소한다. */
+let gearT = null, gearToastT = null;
+const gear = $('gear');
+gear.addEventListener('contextmenu', e => e.preventDefault());
+gear.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  clearTimeout(gearT);
+  gear.classList.add('hold');
+  gearT = setTimeout(() => { gearT = null; gear.classList.remove('hold'); openSettings(); }, 1500);
+});
+document.addEventListener('pointerup', () => {
+  if (!gearT) return;
+  clearTimeout(gearT); gearT = null; gear.classList.remove('hold');
+  const t = $('gearToast'); t.style.display = 'block';
+  clearTimeout(gearToastT); gearToastT = setTimeout(() => { t.style.display = 'none'; }, 2500);
+});
 if (new URLSearchParams(location.search).has('setup')) setTimeout(openSettings, 300);
 
 const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
