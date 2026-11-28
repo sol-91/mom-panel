@@ -515,7 +515,8 @@ function renderTransitIdle() {
   $('trUpd').textContent = '';
   $('transit').innerHTML = transitReady()
     ? `<button class="trGo" data-go>🚌 도착 정보 보기<small>누르면 ${transitFor()}분 동안 30초마다 새로고침</small></button>`
-    : '<div class="muted">설정에서 정류장·역을 등록하세요</div>';
+    : `<div class="muted">${!cfg.workerUrl && !(cfg.bus.length || cfg.subway.length) ? '설정에서 Worker 주소와 정류장·역을 등록하세요'
+        : !cfg.workerUrl ? '설정에서 Worker 주소를 넣어주세요' : '설정에서 정류장·역을 등록하세요'}</div>`;
 }
 $('transitCard').addEventListener('click', e => {
   if (e.target.closest('#trStop')) return stopTransit();
@@ -806,7 +807,8 @@ function readSettings() {
   cfg.photoInterval = Math.max(3, +$('cInterval').value || 12);
   cfg.ddays = lines($('cDdays').value).map(l => l.split('|').map(x => x.trim()))
     .filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p[1] || '')).map(p => ({ name: p[0], date: p[1], yearly: p[2] === '매년' }));
-  cfg.workerUrl = $('cWorker').value.trim();
+  cfg.workerUrl = $('cWorker').value.trim().replace(/\/+$/, '');
+  if (cfg.workerUrl && !/^https?:\/\//i.test(cfg.workerUrl)) cfg.workerUrl = 'https://' + cfg.workerUrl;
   cfg.bus = lines($('cBus').value).map(l => l.split('|').map(x => x.trim()))
     .map(p => ({ ars: p[0], name: p[1] || p[0], routes: (p[2] || '').split(',').map(x => x.trim()).filter(Boolean) }));
   cfg.subway = lines($('cSubway').value).map(l => l.split('|').map(x => x.trim())).map(p => ({ station: p[0].replace(/역$/, ''), line: p[1] || '' }));
@@ -817,7 +819,10 @@ function readSettings() {
   cfg.transitFor = Math.min(180, Math.max(1, Math.round(+$('cTransitFor').value || DEFAULT.transitFor)));
 }
 function openSettings() { fillSettings(); openSheet('sSettings'); }
-$('cSave').addEventListener('click', () => { readSettings(); save(); $('sSettings').classList.remove('open'); refreshAll(); loadPhotos(); });
+function saveSettings() { readSettings(); save(); $('sSettings').classList.remove('open'); refreshAll(); loadPhotos(); }
+$('cSave').addEventListener('click', saveSettings);
+// 위쪽 "닫기"로 나가도 입력한 내용이 사라지지 않게 저장한다.
+$('sSettings').querySelector('[data-close]').addEventListener('click', saveSettings);
 $('cGeo').addEventListener('click', () => {
   navigator.geolocation.getCurrentPosition(p => { $('cLat').value = p.coords.latitude.toFixed(4); $('cLon').value = p.coords.longitude.toFixed(4); },
     () => alert('위치를 가져오지 못했어요'));
