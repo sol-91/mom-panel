@@ -59,7 +59,13 @@
   .dd .d { font-weight: 700; color: var(--accent); white-space: nowrap; }
   .dd .d.today { color: var(--red); }
   #transitCard { flex: 1; display: flex; flex-direction: column; }
-  #transit { overflow-y: auto; flex: 1; }
+  #transit { overflow-y: auto; flex: 1; display: flex; flex-direction: column; }
+  #trList { flex: 1; }
+  .trGo { flex: 1; width: 100%; min-height: calc(60 * var(--u)); background: var(--card2); border-radius: calc(16 * var(--u)); color: var(--accent);
+    font-size: calc(22 * var(--u)); font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); }
+  .trGo:active { transform: scale(.98); }
+  .trGo small { font-size: calc(13 * var(--u)); color: var(--dim); font-weight: 400; }
+  #trStop { background: var(--card2); border-radius: 99px; padding: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(12 * var(--u)); font-weight: 700; margin-left: calc(6 * var(--u)); }
   .stop { margin-bottom: calc(8 * var(--u)); }
   .stop h4 { font-size: calc(15 * var(--u)); color: var(--dim); font-weight: 600; margin-bottom: calc(2 * var(--u)); }
   .arr { display: grid; grid-template-columns: auto 1fr; gap: calc(10 * var(--u)); font-size: calc(17 * var(--u)); padding: calc(3 * var(--u)) 0; align-items: baseline; }
@@ -196,7 +202,7 @@
       <div id="ddays"></div>
     </div>
     <div class="card" id="transitCard">
-      <div class="title"><span>🚌 도착 정보</span><span id="trUpd" style="font-size:calc(12 * var(--u));font-weight:400"></span></div>
+      <div class="title"><span>🚌 도착 정보</span><span><span id="trUpd" style="font-size:calc(12 * var(--u));font-weight:400"></span><button id="trStop" hidden>■ 끄기</button></span></div>
       <div id="transit"></div>
     </div>
   </div>
@@ -275,6 +281,8 @@
       <input id="cWorker" placeholder="https://mom-transit.xxx.workers.dev">
       <textarea id="cBus" placeholder="05123|집 앞 정류장|2221,302"></textarea>
       <textarea id="cSubway" placeholder="군자|7호선"></textarea>
+      <div class="two" style="grid-template-columns:auto 1fr;align-items:center;margin-top:calc(6 * var(--u))"><span style="font-size:calc(14 * var(--u))">조회 시간(분)</span><input id="cTransitFor" type="number" min="1" max="180" step="1"></div>
+      <p id="cTransitInfo" style="margin-top:calc(4 * var(--u))"></p>
     </div>
     <div class="set">
       <h3>🎵 음악 목록</h3>
@@ -357,6 +365,7 @@ const DEFAULT = {
   ],
   openMode: 'brave',
   night: { on: '23:00', off: '06:00', level: 0.6 },
+  transitFor: 15,  // 도착정보 버튼을 누르면 몇 분 동안 30초마다 조회할지
   alarms: []    // {id, time:'07:00', days:[1,2..], label, enabled}
 };
 const store = {
@@ -408,7 +417,11 @@ let wake = null;
 async function requestWake() {
   try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { requestWake(); refreshAll(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  requestWake(); loadWeather(); renderDdays();
+  if (transitActive() && Date.now() - lastTransit > 20 * 1000) loadTransit();   // 켜 둔 동안에만
+});
 requestWake();
 
 /* ================= 시계 ================= */
@@ -476,12 +489,44 @@ function renderDdays() {
 }
 
 /* ================= 버스·지하철 (Cloudflare Worker 경유) ================= */
+/* 도착정보: 평소엔 API를 부르지 않는다. "도착 정보 보기"를 누르면 설정한 시간(기본 15분) 동안 30초마다 조회하고 자동으로 멈춘다. */
+let lastTransit = 0, trUntil = 0, trTimer = null;
+const transitReady = () => !!(cfg.workerUrl && (cfg.bus.length || cfg.subway.length));
+const transitActive = () => Date.now() < trUntil;
+const transitFor = () => Math.min(180, Math.max(1, +cfg.transitFor || DEFAULT.transitFor));
+function startTransit() {
+  if (!transitReady()) return renderTransitIdle();
+  trUntil = Date.now() + transitFor() * 60 * 1000;
+  clearInterval(trTimer); trTimer = setInterval(transitTick, 30 * 1000);
+  $('trStop').hidden = false;
+  $('transit').innerHTML = '<div class="muted">불러오는 중…</div>';
+  loadTransit();
+}
+function stopTransit() {
+  trUntil = 0; clearInterval(trTimer); trTimer = null;
+  renderTransitIdle();
+}
+function transitTick() {
+  if (!transitActive()) return stopTransit();
+  if (document.visibilityState === 'visible') loadTransit();
+}
+function renderTransitIdle() {
+  $('trStop').hidden = true;
+  $('trUpd').textContent = '';
+  $('transit').innerHTML = transitReady()
+    ? `<button class="trGo" data-go>🚌 도착 정보 보기<small>누르면 ${transitFor()}분 동안 30초마다 새로고침</small></button>`
+    : '<div class="muted">설정에서 정류장·역을 등록하세요</div>';
+}
+$('transitCard').addEventListener('click', e => {
+  if (e.target.closest('#trStop')) return stopTransit();
+  if (e.target.closest('[data-go]')) return startTransit();
+});
 async function loadTransit() {
   const base = (cfg.workerUrl || '').replace(/\/$/, '');
-  if (!base || (!cfg.bus.length && !cfg.subway.length)) {
-    $('transit').innerHTML = '<div class="muted">설정에서 정류장·역을 등록하세요</div>'; return;
-  }
+  if (!transitActive() || !transitReady()) return;
   const collected = [];
+  lastTransit = Date.now();
+  apiCount(cfg.bus.length, cfg.subway.length);
   const parts = await Promise.all([
     ...cfg.bus.map(async b => {
       try {
@@ -508,10 +553,11 @@ async function loadTransit() {
       } catch (e) { return `<div class="stop"><h4>🚇 ${esc(s.station)}역</h4><div class="muted">불러오지 못했어요</div></div>`; }
     })
   ]);
-  $('transit').innerHTML = parts.join('');
+  if (!transitActive()) return;   // 불러오는 사이 끄기를 눌렀으면 화면을 덮어쓰지 않음
+  $('transit').innerHTML = `<div id="trList">${parts.join('')}</div>`;
   trData = collected;
-  const d = new Date();
-  $('trUpd').textContent = `${d.getHours()}:${pad(d.getMinutes())} 기준`;
+  const d = new Date(), left = Math.max(1, Math.ceil((trUntil - Date.now()) / 60000));
+  $('trUpd').textContent = `${d.getHours()}:${pad(d.getMinutes())} 기준 · ${left}분 남음`;
 }
 const isSoon = m => /곧 도착/.test(m || '') || (/(\d+)분/.test(m || '') && +RegExp.$1 <= 3);
 // "3분12초후[2번째 전]" → "3분 후 (2정거장 전)"
@@ -693,6 +739,14 @@ function updateTimer() {
 }
 
 /* ================= 밤 어둡게 ================= */
+/* 오늘 API 호출 횟수 (이 폰 기준). 인자 주면 더하고, 없으면 읽기만. */
+function apiCount(bus, subway) {
+  const today = new Date().toDateString();
+  let c; try { c = JSON.parse(store.get('momApiCount') || '{}'); } catch (e) { c = {}; }
+  if (c.day !== today) c = { day: today, bus: 0, subway: 0 };
+  if (bus || subway) { c.bus += bus || 0; c.subway += subway || 0; store.set('momApiCount', JSON.stringify(c)); }
+  return c;
+}
 function updateNight(d) {
   const n = cfg.night || {}; const level = +n.level || 0;
   if (!level || !n.on || !n.off) { $('night').style.opacity = 0; return; }
@@ -736,6 +790,11 @@ function fillSettings() {
   $('cInterval').value = cfg.photoInterval;
   $('cDdays').value = cfg.ddays.map(d => [d.name, d.date].concat(d.yearly ? ['매년'] : []).join('|')).join('\n');
   $('cWorker').value = cfg.workerUrl;
+  $('cTransitFor').value = transitFor();
+  const c = apiCount(), per = transitFor() * 2 + 1;
+  $('cTransitInfo').innerHTML = `평소엔 부르지 않고, 패널의 <b>도착 정보 보기</b>를 누르면 이 시간 동안 30초마다 불러와요.<br>` +
+    `한 번 누를 때 정류장·역 하나당 최대 ${per}회 (지금 등록: 버스 ${cfg.bus.length}곳 → ${per * cfg.bus.length}회 · 지하철 ${cfg.subway.length}곳 → ${per * cfg.subway.length}회)<br>` +
+    `오늘 이 폰에서 부른 횟수: 버스 <b>${c.bus}</b>회 · 지하철 <b>${c.subway}</b>회`;
   $('cBus').value = cfg.bus.map(b => [b.ars, b.name, b.routes.join(',')].join('|')).join('\n');
   $('cSubway').value = cfg.subway.map(s => [s.station, s.line].join('|')).join('\n');
   $('cPlaylists').value = cfg.playlists.map(p => `${p.name}|${p.url}`).join('\n');
@@ -755,6 +814,7 @@ function readSettings() {
     .filter(p => p && /^https?:\/\//.test(p.url));
   cfg.openMode = $('cOpenMode').value;
   cfg.night = { on: $('cNightOn').value, off: $('cNightOff').value, level: +$('cNightLevel').value };
+  cfg.transitFor = Math.min(180, Math.max(1, Math.round(+$('cTransitFor').value || DEFAULT.transitFor)));
 }
 function openSettings() { fillSettings(); openSheet('sSettings'); }
 $('cSave').addEventListener('click', () => { readSettings(); save(); $('sSettings').classList.remove('open'); refreshAll(); loadPhotos(); });
@@ -955,7 +1015,8 @@ function runCommand(t) {
 
   // 버스·지하철
   if (has(/버스|지하철|전철|몇\s*번|정류장/)) {
-    if (!trData.length) return '정류장 정보가 아직 없어요.';
+    if (!transitReady()) return '정류장 정보가 아직 없어요.';
+    if (!transitActive() || !trData.length) { startTransit(); return '도착 정보를 켰어요. 화면을 봐 주세요.'; }
     loadTransit();
     return trData.map(x => `${x.name}, ${x.items.length ? x.items.join(', ') : '도착 정보 없음'}`).join('. ') + '.';
   }
@@ -991,11 +1052,10 @@ function runCommand(t) {
 window.__voiceTest = t => handleCommand([t]);   // 테스트용
 
 /* ================= 시작 ================= */
-function refreshAll() { loadWeather(); renderDdays(); loadTransit(); }
+function refreshAll() { loadWeather(); renderDdays(); if (transitActive()) loadTransit(); else renderTransitIdle(); }
 tick(); setInterval(tick, 1000);
 refreshAll(); loadPhotos();
 setInterval(loadWeather, 20 * 60 * 1000);
-setInterval(loadTransit, 30 * 1000);
 setInterval(renderDdays, 10 * 60 * 1000);
 })();
 </script>
