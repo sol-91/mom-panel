@@ -51,7 +51,7 @@
   .tap:active { transform: scale(.98); }
 
   #app { height: 100%; height: 100svh; padding: calc(12 * var(--u)); display: grid; gap: calc(10 * var(--u));
-    grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: minmax(0, 1fr) calc(68 * var(--u)); }
+    grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: minmax(0, 1fr) calc(56 * var(--u)); }
   .card { background: var(--card); border-radius: calc(22 * var(--u)); padding: calc(16 * var(--u)) calc(18 * var(--u)); min-height: 0; overflow: hidden; position: relative; }
   .title { font-size: calc(15 * var(--u)); color: var(--sub); white-space: nowrap; margin-bottom: calc(8 * var(--u)); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: calc(6 * var(--u)); }
   .more { font-size: calc(13 * var(--u)); color: var(--dim); font-weight: 600; white-space: nowrap; }
@@ -111,14 +111,26 @@
   .arr .t.soon { color: var(--red); }
   .muted { color: var(--dim); font-size: calc(15 * var(--u)); }
 
-  /* 하단 버튼 */
-  #dock { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; gap: calc(10 * var(--u)); }
-  .big { background: var(--card); border-radius: calc(20 * var(--u)); font-size: calc(20 * var(--u)); font-weight: 700; display: flex;
-    align-items: center; justify-content: center; gap: calc(8 * var(--u)); transition: transform .12s, background .12s; }
-  .big:active { background: var(--line); transform: scale(.97); }
-  #btnMic { background: var(--accent); color: var(--onAccent); }
+  /* 하단 버튼: 탭바 하나에 아이콘+이름, 가운데 말하기만 파란 버튼 */
+  #dock { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.7fr 1fr 1fr 1fr; gap: calc(4 * var(--u));
+    background: var(--card); border-radius: calc(20 * var(--u)); padding: calc(5 * var(--u)); }
+  .big { border-radius: calc(15 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; color: var(--sub); display: flex;
+    flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); transition: transform .12s, background .12s; min-width: 0; }
+  .big .ic { font-size: calc(21 * var(--u)); line-height: 1; }
+  .big .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .big:active { background: var(--card2); transform: scale(.96); }
+  #btnMic { background: var(--accent); color: var(--onAccent); flex-direction: row; gap: calc(8 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 700; }
+  #btnMic .ic { font-size: calc(20 * var(--u)); }
+  #btnMic .mlb { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+  #btnMic small { font-size: calc(11 * var(--u)); font-weight: 600; opacity: .85; }
+  #btnMic small:empty { display: none; }
+  #btnMic.wake .ic { animation: wakeDot 2.4s infinite; }
+  @keyframes wakeDot { 50% { opacity: .55; } }
   #btnMic:active { background: var(--accentPress); }
-  #btnTimer.running { color: var(--accent); }
+  #btnTimer.running, #btnMusic.playing { color: var(--accent); }
+  #btnMusic.playing .ic { animation: wakeDot 1.2s infinite; }
+  .routeChip { font-size: calc(14 * var(--u)); font-weight: 700; color: var(--accent); background: var(--accentSoft); border-radius: calc(8 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); }
+  .routeChip:active { background: var(--line); }
 
   /* 음성 */
   #voice { position: fixed; inset: 0; z-index: 35; background: var(--bg); display: none; flex-direction: column;
@@ -181,6 +193,55 @@
   .ev .dt { font-size: calc(13 * var(--u)); color: var(--dim); min-width: calc(34 * var(--u)); }
   .ev .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ev .nm small { font-size: calc(11 * var(--u)); color: var(--dim); font-weight: 600; }
+
+  /* 길찾기 */
+  .rt { display: grid; grid-template-columns: 1fr 1.35fr; gap: calc(14 * var(--u)); flex: 1; min-height: 0; }
+  .rtLeft { display: flex; flex-direction: column; gap: calc(8 * var(--u)); min-height: 0; }
+  .rtField { display: flex; align-items: center; gap: calc(10 * var(--u)); background: var(--card2); border-radius: calc(16 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)); text-align: left; }
+  .rtField.listening { box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--accent); background: var(--accentSoft); }
+  .rtField.listening .rtMic { animation: wakeDot .9s infinite; }
+  .rtDot { width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; flex: none; }
+  .rtDot.from { background: var(--accent); } .rtDot.to { background: var(--red); }
+  .rtTxt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .rtTxt small { font-size: calc(12 * var(--u)); color: var(--dim); font-weight: 600; }
+  .rtTxt b { font-size: calc(18 * var(--u)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rtTxt b.ph { color: var(--dim); font-weight: 600; }
+  .rtTxt em { font-style: normal; font-size: calc(12 * var(--u)); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rtTxt em:empty { display: none; }
+  .rtMic { width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; font-size: calc(17 * var(--u)); flex: none; }
+  .rtTools { display: flex; gap: calc(4 * var(--u)); }
+  .rtTools .sbtn { flex: 1; margin: 0; font-size: calc(14 * var(--u)); padding: calc(8 * var(--u)); }
+  .rtStatus { font-size: calc(16 * var(--u)); font-weight: 700; color: var(--accent); line-height: 1.4; min-height: calc(22 * var(--u)); }
+  .rtStatus.err { color: var(--red); }
+  .rtAlt { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); overflow: hidden; }
+  .rtAlt button { font-size: calc(13 * var(--u)); font-weight: 600; color: var(--sub); background: var(--card2); border-radius: calc(8 * var(--u)); padding: calc(5 * var(--u)) calc(9 * var(--u)); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rtRight { background: var(--card2); border-radius: calc(18 * var(--u)); padding: calc(10 * var(--u)); overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+  .rtRight > .muted { margin: auto; text-align: center; line-height: 1.6; }
+  .rc { background: var(--card); border-radius: calc(14 * var(--u)); padding: calc(12 * var(--u)) calc(14 * var(--u)); }
+  .rcTop { display: flex; align-items: baseline; gap: calc(8 * var(--u)); margin-bottom: calc(6 * var(--u)); }
+  .rcTop b { font-size: calc(22 * var(--u)); font-weight: 800; }
+  .rcTop span { font-size: calc(13 * var(--u)); color: var(--dim); font-weight: 600; }
+  .rcTop .tag { margin-left: auto; color: var(--accent); background: var(--accentSoft); border-radius: calc(6 * var(--u)); padding: calc(2 * var(--u)) calc(7 * var(--u)); font-weight: 700; }
+  .leg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(8 * var(--u)); align-items: center; font-size: calc(15 * var(--u)); font-weight: 600; padding: calc(3 * var(--u)) 0; }
+  .leg span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rtMap { width: 100%; margin: 0; flex: none; }
+
+  /* 음악: 패널 안 재생기 */
+  .np { display: flex; gap: calc(14 * var(--u)); align-items: center; background: var(--card); border-radius: calc(20 * var(--u)); padding: calc(12 * var(--u)); margin-bottom: calc(10 * var(--u)); }
+  .np[hidden] { display: none; }
+  .ytSlot { width: calc(192 * var(--u)); height: calc(108 * var(--u)); border-radius: calc(12 * var(--u)); background: #000; flex: none; }
+  .npInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
+  .npInfo small { font-size: calc(13 * var(--u)); color: var(--accent); font-weight: 700; }
+  .npInfo b { font-size: calc(19 * var(--u)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .npBtns { display: flex; gap: calc(8 * var(--u)); margin-top: calc(6 * var(--u)); }
+  .npBtns .pill { padding: calc(12 * var(--u)) calc(16 * var(--u)); min-width: 0; font-size: calc(18 * var(--u)); background: var(--card2); }
+  .npBtns .pill.primary { background: var(--accent); }
+  .npBtns .pill.warn { background: var(--redSoft); }
+  /* 재생기는 항상 화면 밖에 두었다가, 음악 화면이 열리면 ytSlot 자리로 옮긴다 (닫혀도 소리는 계속) */
+  #ytBox { position: fixed; left: -10000px; top: 0; width: 320px; height: 180px; z-index: 21; border-radius: calc(12 * var(--u)); overflow: hidden; background: #000; }
+  #ytBox iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #toast { position: fixed; left: 50%; bottom: calc(76 * var(--u)); transform: translateX(-50%); z-index: 46; background: var(--toast); color: var(--onToast);
+    font-weight: 600; padding: calc(10 * var(--u)) calc(16 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(15 * var(--u)); display: none; max-width: 90vw; text-align: center; }
 
   /* 주간 날씨 */
   .wkSum { font-size: calc(15 * var(--u)); color: var(--sub); font-weight: 600; }
@@ -250,11 +311,47 @@
   #night { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 2s; }
   #tapHint { position: fixed; top: calc(10 * var(--u)); left: 50%; transform: translateX(-50%); z-index: 45; background: var(--accent); color: var(--onAccent);
     font-weight: 700; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
-  #gear { position: fixed; right: 0; top: 0; width: calc(48 * var(--u)); height: calc(48 * var(--u)); opacity: .3; font-size: calc(20 * var(--u)); background: none; z-index: 15;
-    touch-action: none; -webkit-touch-callout: none; transition: opacity .2s, transform 1.5s; }
-  #gear.hold { opacity: 1; transform: rotate(180deg) scale(1.3); }
-  #gearToast { position: fixed; top: calc(52 * var(--u)); right: calc(10 * var(--u)); z-index: 46; background: var(--toast); color: var(--onToast);
-    font-weight: 600; padding: calc(10 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
+  /* 설정 목록 (다가오는 날·정류장·음악) */
+  .items { display: flex; flex-direction: column; gap: calc(6 * var(--u)); margin-bottom: calc(8 * var(--u)); }
+  .item { display: flex; align-items: center; gap: calc(10 * var(--u)); background: var(--card2); border-radius: calc(12 * var(--u)); padding: calc(9 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 600; }
+  .item small { color: var(--dim); font-weight: 500; font-size: calc(13 * var(--u)); }
+  .item .x { margin-left: auto; color: var(--red); background: var(--redSoft); border-radius: calc(8 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 700; flex: none; }
+  .items .muted, .chips .muted { font-size: calc(14 * var(--u)); }
+  .chips { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); margin-bottom: calc(8 * var(--u)); }
+  .chipx { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); background: var(--card2); border-radius: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 600; }
+  .chipx button { color: var(--dim); font-size: calc(12 * var(--u)); width: calc(24 * var(--u)); height: calc(24 * var(--u)); border-radius: 50%; background: var(--card); }
+  /* 정류장·역 고르기 */
+  .stSearch { display: flex; gap: calc(6 * var(--u)); }
+  .stSearch input { flex: 1; min-width: 0; background: var(--card2); border: 0; border-radius: calc(12 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)); color: var(--text); -webkit-user-select: text; user-select: text; }
+  .stSearch input:focus { outline: none; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--accent); }
+  .stSearch .sbtn { margin: 0; white-space: nowrap; }
+  .primaryClose { background: var(--accent); color: var(--onAccent); }
+  .stCols { display: grid; grid-template-columns: 1.2fr 1fr; gap: calc(12 * var(--u)); flex: 1; min-height: 0; }
+  .stCols > div { display: flex; flex-direction: column; min-height: 0; }
+  .stCols h4 { font-size: calc(14 * var(--u)); color: var(--sub); margin-bottom: calc(6 * var(--u)); }
+  .stCols h4 small { font-weight: 500; color: var(--dim); font-size: calc(12 * var(--u)); }
+  .stList { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+  .stItem { display: flex; align-items: center; gap: calc(10 * var(--u)); background: var(--card2); border-radius: calc(14 * var(--u)); padding: calc(9 * var(--u)) calc(12 * var(--u)); text-align: left; width: 100%; flex: none; }
+  .stItem > span:first-child { min-width: 0; flex: 1; }
+  .stItem b { font-size: calc(16 * var(--u)); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stItem small { font-size: calc(12 * var(--u)); color: var(--dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stItem .ck { width: calc(26 * var(--u)); height: calc(26 * var(--u)); font-size: calc(15 * var(--u)); border-radius: 50%; background: var(--card); color: transparent; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none; }
+  .stItem.on { background: var(--accentSoft); }
+  .stItem.on .ck { background: var(--accent); color: var(--onAccent); }
+  /* 달력에서 일정 추가 */
+  .evForm input[type=text], .evForm input[type=time] { width: 100%; background: var(--card); border: 0; border-radius: calc(12 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u));
+    color: var(--text); font-size: calc(16 * var(--u)); margin-bottom: calc(6 * var(--u)); -webkit-user-select: text; user-select: text; }
+  .evForm input:focus { outline: none; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--accent); }
+  .evForm .r2 { display: flex; gap: calc(6 * var(--u)); align-items: stretch; }
+  .evForm .r2 input[type=time] { flex: 1; margin: 0; min-width: 0; }
+  .evYear { display: flex; align-items: center; gap: calc(6 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 600; background: var(--card); border-radius: calc(12 * var(--u)); padding: 0 calc(12 * var(--u)); white-space: nowrap; }
+  .evYear input { width: calc(18 * var(--u)); height: calc(18 * var(--u)); accent-color: var(--accent); }
+  .evBtns { display: flex; gap: calc(6 * var(--u)); margin-top: calc(8 * var(--u)); }
+  .evBtns .sbtn { flex: 1; margin: 0; background: var(--card); }
+  .evBtns .sbtn.primary { background: var(--accent); }
+  .evAdd { width: 100%; margin-top: calc(8 * var(--u)); background: var(--card); color: var(--accent); border-radius: calc(12 * var(--u)); padding: calc(10 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 700; }
+  .ev .tm { font-size: calc(12 * var(--u)); color: var(--dim); font-weight: 600; margin-left: calc(4 * var(--u)); }
+  .evDel { color: var(--dim); font-size: calc(13 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)); }
 
   /* 설정 */
   .set { background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(16 * var(--u)); margin-bottom: calc(10 * var(--u)); }
@@ -307,17 +404,18 @@
       <div id="ddays"></div>
     </div>
     <div class="card" id="transitCard">
-      <div class="title"><span>도착 정보</span><span><span id="trUpd"></span><button id="trStop" hidden>끄기</button></span></div>
+      <div class="title"><button id="trRoute" class="routeChip" aria-label="길찾기">🧭 길찾기</button><span><span id="trUpd"></span><button id="trStop" hidden>끄기</button></span></div>
       <div id="transit"></div>
     </div>
   </div>
 
   <div id="dock">
-    <button class="big" id="btnMusic">🎵 음악</button>
-    <button class="big" id="btnAlarm">⏰ 알람</button>
-    <button class="big" id="btnMic">🎤 말하기</button>
-    <button class="big" id="btnTimer">⏲ 타이머</button>
-    <button class="big" id="btnFrame">🖼 액자</button>
+    <button class="big" id="btnMusic"><span class="ic">🎵</span><span class="lb">음악</span></button>
+    <button class="big" id="btnAlarm"><span class="ic">⏰</span><span class="lb">알람</span></button>
+    <button class="big" id="btnMic"><span class="ic">🎤</span><span class="mlb"><span class="lb">말하기</span><small id="wakeHint"></small></span></button>
+    <button class="big" id="btnTimer"><span class="ic">⏲</span><span class="lb">타이머</span></button>
+    <button class="big" id="btnFrame"><span class="ic">🖼</span><span class="lb">액자</span></button>
+    <button class="big" id="btnSet"><span class="ic">⚙️</span><span class="lb">설정</span></button>
   </div>
 </div>
 
@@ -325,8 +423,20 @@
 <div class="sheet" id="sMusic">
   <div class="sheetHead"><h2>🎵 음악 듣기</h2><button class="close" data-close>닫기</button></div>
   <div class="sheetBody">
+    <div class="np" id="np" hidden>
+      <div class="ytSlot" id="ytSlot"></div>
+      <div class="npInfo">
+        <small>지금 재생 중</small><b id="npTitle"></b>
+        <div class="npBtns">
+          <button class="pill" id="npPrev" aria-label="이전 곡">⏮</button>
+          <button class="pill primary" id="npToggle">⏸ 잠시 멈춤</button>
+          <button class="pill" id="npNext" aria-label="다음 곡">⏭</button>
+          <button class="pill warn" id="npStop">끄기</button>
+        </div>
+      </div>
+    </div>
     <div class="grid" id="playlists"></div>
-    <p class="muted" style="margin-top:calc(14 * var(--u))">누르면 Brave에서 열려요. 다 들으면 ◀ 뒤로가기로 이 화면에 돌아오세요. 음악은 계속 나와요.</p>
+    <p class="muted" id="musicHelp" style="margin-top:calc(14 * var(--u))"></p>
   </div>
 </div>
 
@@ -360,7 +470,7 @@
 
 <!-- 설정 -->
 <div class="sheet" id="sSettings">
-  <div class="sheetHead"><h2>⚙️ 설정 <small style="font-size:calc(12 * var(--u));color:var(--dim);font-weight:400">v2026.11.29-5</small></h2><button class="close" data-close>닫기</button></div>
+  <div class="sheetHead"><h2>⚙️ 설정 <small style="font-size:calc(12 * var(--u));color:var(--dim);font-weight:400">v2026.11.29-6</small></h2><button class="close" data-close>닫기</button></div>
   <div id="setErr"></div>
   <div class="sheetBody" id="setBody">
     <div class="set">
@@ -378,26 +488,36 @@
     </div>
     <div class="set">
       <h3>📅 다가오는 날</h3>
-      <p>한 줄에 하나: <code>이름|YYYY-MM-DD</code> · 매년 반복이면 끝에 <code>|매년</code><br>예) <code>할머니 생신|2026-03-14|매년</code></p>
-      <textarea id="cDdays"></textarea>
+      <p>달력에서 날짜를 누르고 추가해요. 🎤 말하기로 “11월 1일 오후 2시에 친구랑 점심약속 추가해줘”라고 해도 돼요.</p>
+      <div class="items" id="cDdayList"></div>
+      <button class="sbtn primary" id="cDdayAdd">＋ 달력에서 추가</button>
     </div>
     <div class="set">
       <h3>🚌 버스·지하철</h3>
-      <p>Cloudflare Worker 주소 (README 참고). 버스는 <code>정류소번호(5자리)|표시이름|노선(쉼표, 비우면 전체)</code>, 지하철은 <code>역이름|호선(비우면 전체)</code>.<br>예) <code>05123|집 앞|2221,302</code> / <code>군자|7호선</code></p>
+      <p>Cloudflare Worker 주소 (README 참고). 도착 정보·길찾기·음악 검색이 이 주소를 써요.</p>
       <input id="cWorker" placeholder="https://mom-transit.xxx.workers.dev">
-      <textarea id="cBus" placeholder="05123|집 앞 정류장|2221,302"></textarea>
-      <textarea id="cSubway" placeholder="군자|7호선"></textarea>
+      <div class="items" id="cStopList"></div>
+      <button class="sbtn primary" id="cStopAdd">＋ 근처 정류장·역에서 고르기</button>
       <div class="two" style="grid-template-columns:auto 1fr;align-items:center;margin-top:calc(6 * var(--u))"><span style="font-size:calc(14 * var(--u))">조회 시간(분)</span><input id="cTransitFor" type="number" min="1" max="180" step="1"></div>
       <p id="cTransitInfo" style="margin-top:calc(4 * var(--u))"></p>
     </div>
     <div class="set">
       <h3>🎵 음악 목록</h3>
-      <p>한 줄에 하나: <code>이름|유튜브 주소</code>. 재생목록 주소(youtube.com/playlist?list=…)를 추천해요.</p>
-      <textarea id="cPlaylists"></textarea>
+      <p>자주 듣는 검색어만 넣어두세요. 누르면 유튜브에서 찾아서 첫 번째 재생목록을 틀어요. 🎤 “음악에 k-pop 플레이리스트 추가해줘”도 돼요.</p>
+      <div class="chips" id="cMusicList"></div>
+      <div class="two" style="grid-template-columns:1fr auto"><input id="cMusicNew" placeholder="예: 임영웅 노래, 7080 가요"><button class="sbtn primary" id="cMusicAdd" style="margin:0 0 calc(6 * var(--u))">추가</button></div>
       <select id="cOpenMode">
         <option value="brave">Brave 앱으로 열기 (권장)</option>
+        <option value="panel">패널에서 바로 재생 (창 안 뜸, Worker에 YT_KEY 필요)</option>
         <option value="tab">이 브라우저 새 탭으로 열기</option>
       </select>
+    </div>
+    <div class="set">
+      <h3>🎤 부르면 대답하기 (호출어)</h3>
+      <p>켜 두면 버튼을 안 눌러도 호출어로 불러서 말할 수 있어요. 예) “비서야, 5분 타이머”<br>
+        마이크가 계속 켜져 있어서 배터리를 더 쓰고, TV 소리에 잘못 반응할 수 있어요. 밤에 화면이 어두워지는 시간엔 쉬어요.</p>
+      <div class="two" style="grid-template-columns:1fr 2fr"><select id="cWake"><option value="">끄기</option><option value="on">켜기</option></select>
+        <input id="cWakeWords" placeholder="호출어 (쉼표로 여러 개) 예: 비서야"></div>
     </div>
     <div class="set">
       <h3>🎨 화면 테마</h3>
@@ -446,6 +566,35 @@
   </div>
 </div>
 
+<!-- 길찾기 팝업 -->
+<div class="modal" id="mRoute">
+  <div class="modalCard">
+    <div class="modalHead"><h2>길찾기 <small>대중교통</small></h2><button class="close" data-mclose>닫기</button></div>
+    <div class="rt">
+      <div class="rtLeft">
+        <button class="rtField" data-f="from"><span class="rtDot from"></span><span class="rtTxt"><small>출발</small><b></b><em></em></span><span class="rtMic">🎤</span></button>
+        <button class="rtField" data-f="to"><span class="rtDot to"></span><span class="rtTxt"><small>도착</small><b></b><em></em></span><span class="rtMic">🎤</span></button>
+        <div class="rtTools"><button class="sbtn" id="rtHome">🏠 집에서 출발</button><button class="sbtn" id="rtSwap">⇅ 바꾸기</button></div>
+        <div class="rtStatus" id="rtStatus"></div>
+        <div class="rtAlt" id="rtAlt"></div>
+      </div>
+      <div class="rtRight" id="rtList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 정류장·역 고르기 팝업 (설정) -->
+<div class="modal" id="mStops">
+  <div class="modalCard">
+    <div class="modalHead"><h2>정류장·역 추가 <small id="stWhere"></small></h2><button class="close primaryClose" data-mclose>완료</button></div>
+    <div class="stSearch"><input id="stQ" placeholder="이름으로 찾기 (예: 군자역, 어린이대공원)" enterkeyhint="search"><button class="sbtn" id="stFind">찾기</button><button class="sbtn" id="stNear">📍 내 근처</button></div>
+    <div class="stCols">
+      <div><h4>🚌 버스 정류장 <small>방향을 보고 골라주세요</small></h4><div class="stList" id="stBus"></div></div>
+      <div><h4>🚇 지하철역</h4><div class="stList" id="stSub"></div></div>
+    </div>
+  </div>
+</div>
+
 <!-- 주간 날씨 팝업 -->
 <div class="modal" id="mWeek">
   <div class="modalCard">
@@ -479,14 +628,14 @@
   <div id="vReply"></div>
   <div id="vHelp">
     <span>"5분 타이머"</span><span>"7시 반에 깨워줘"</span><span>"트로트 틀어줘"</span>
-    <span>"버스 언제 와?"</span><span>"오늘 날씨 어때?"</span><span>"사진 보여줘"</span>
+    <span>"버스 언제 와?"</span><span>"강남역 가는 길 알려줘"</span><span>"내일 3시 병원 추가해줘"</span>
   </div>
 </div>
 
+<div id="ytBox"><div id="ytPlayer"></div></div>
+<div id="toast"></div>
 <div id="night"></div>
 <div id="tapHint">👆 화면을 한 번 눌러주세요 (알람 소리 켜기)</div>
-<button id="gear" aria-label="설정">⚙️</button>
-<div id="gearToast">⚙️ 설정은 톱니를 1.5초 길게 누르세요</div>
 <div id="rotate"><span class="ic">📱</span><div>폰을 가로로 돌려주세요</div></div>
 
 <script>
@@ -510,10 +659,12 @@ const DEFAULT = {
     { name: '7080 가요', url: 'https://www.youtube.com/results?search_query=7080+%EA%B0%80%EC%9A%94+%EB%AA%A8%EC%9D%8C' },
     { name: '잔잔한 피아노', url: 'https://www.youtube.com/results?search_query=%EC%9E%94%EC%9E%94%ED%95%9C+%ED%94%BC%EC%95%84%EB%85%B8' }
   ],
-  openMode: 'brave',
+  openMode: 'brave',   // brave | panel(패널에서 바로 재생, Worker에 YT_KEY 필요) | tab
   night: { on: '23:00', off: '06:00', level: 0.6 },
   transitFor: 15,  // 도착정보 버튼을 누르면 몇 분 동안 30초마다 조회할지
   theme: 'light',  // light | dark | auto(폰 설정 따르기)
+  wake: '',        // 'on' 이면 호출어로 부르기
+  wakeWords: '비서야',
   alarms: []    // {id, time:'07:00', days:[1,2..], label, enabled}
 };
 const store = {
@@ -654,17 +805,17 @@ function closeModals() { document.querySelectorAll('.modal').forEach(m => m.clas
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-mclose]')) m.classList.remove('open'); }));
 
 /* ---- 달력: 다가오는 날 카드를 누르면 열림 ---- */
-let calY, calM, calSel;
+let calY, calM, calSel, calAdd = false;
 function eventsInMonth(y, m) {   // m: 0~11
   const out = [];
-  cfg.ddays.forEach(d => {
+  cfg.ddays.forEach((d, idx) => {
     const [yy, mm, dd] = d.date.split('-').map(Number);
     if (mm - 1 !== m || (!d.yearly && yy !== y)) return;
     const t = new Date(y, m, dd);
     if (t.getMonth() !== m) return;   // 2월 29일 매년 → 평년엔 표시 안 함
-    out.push({ name: d.name, date: t, day: dd, yearly: d.yearly });
+    out.push({ name: d.name, date: t, day: dd, yearly: d.yearly, time: d.time || '', idx });
   });
-  return out.sort((a, b) => a.day - b.day);
+  return out.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
 }
 function ddBadge(date) {
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -673,14 +824,15 @@ function ddBadge(date) {
 }
 function evRow(e, withDate) {
   return `<button class="ev" data-day="${e.day}">${withDate ? `<span class="dt">${e.day}일</span>` : ''}` +
-    `<span class="nm">${esc(e.name)}${e.yearly ? ' <small>매년</small>' : ''}</span>${ddBadge(e.date)}</button>`;
+    `<span class="nm">${esc(e.name)}${e.time ? `<span class="tm">${fmtTime(e.time)}</span>` : ''}${e.yearly ? ' <small>매년</small>' : ''}</span>${ddBadge(e.date)}` +
+    `${withDate ? '' : `<span class="evDel" data-del="${e.idx}" aria-label="삭제">✕</span>`}</button>`;
 }
-function openCal() { const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = t.getDate(); renderCal(); openModal('mCal'); }
+function openCal(add) { const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = t.getDate(); calAdd = !!add; renderCal(); openModal('mCal'); if (add) setTimeout(() => $('evName') && $('evName').focus(), 250); }
 function moveCal(step) {
   const t = new Date(calY, calM + step, 1), now = new Date();
   calY = t.getFullYear(); calM = t.getMonth();
   calSel = calY === now.getFullYear() && calM === now.getMonth() ? now.getDate() : 1;
-  renderCal();
+  calAdd = false; renderCal();
 }
 function renderCal() {
   const now = new Date(), lead = new Date(calY, calM, 1).getDay(), days = new Date(calY, calM + 1, 0).getDate();
@@ -696,9 +848,18 @@ function renderCal() {
   }
   $('calGrid').style.gridTemplateRows = `repeat(${Math.ceil((lead + days) / 7)}, minmax(0, 1fr))`;
   $('calGrid').innerHTML = html;
-  const sel = byDay[calSel] || [];
-  $('calSide').innerHTML = `<h4>${calM + 1}월 ${calSel}일 ${DAYS[new Date(calY, calM, calSel).getDay()]}요일</h4>` +
+  const sel = byDay[calSel] || [], head = `${calM + 1}월 ${calSel}일 ${DAYS[new Date(calY, calM, calSel).getDay()]}요일`;
+  if (calAdd) {
+    $('calSide').innerHTML = `<h4>${head}에 추가</h4><div class="evForm">
+      <input type="text" id="evName" placeholder="무슨 날이에요? (예: 할머니 생신)" enterkeyhint="done">
+      <div class="r2"><input type="time" id="evTime" aria-label="시간 (선택)"><label class="evYear"><input type="checkbox" id="evYearly">매년</label></div>
+      <div class="muted" style="font-size:calc(12 * var(--u));margin-top:calc(4 * var(--u))">시간은 비워둬도 돼요. 위 달력에서 다른 날짜를 눌러 바꿀 수 있어요.</div>
+      <div class="evBtns"><button class="sbtn" id="evMic">🎤 말로</button><button class="sbtn" id="evCancel">취소</button><button class="sbtn primary" id="evSave">저장</button></div></div>`;
+    return;
+  }
+  $('calSide').innerHTML = `<h4>${head}</h4>` +
     (sel.length ? sel.map(e => evRow(e, false)).join('') : '<div class="muted">일정이 없어요</div>') +
+    `<button class="evAdd" id="evOpen">＋ 이 날에 일정 추가</button>` +
     `<h4 class="mt">${calM + 1}월 일정 ${evs.length}개</h4>` +
     (evs.length ? evs.map(e => evRow(e, true)).join('') : '<div class="muted">이 달엔 일정이 없어요</div>');
 }
@@ -706,7 +867,39 @@ $('ddayCard').addEventListener('click', openCal);
 $('calPrev').addEventListener('click', () => moveCal(-1));
 $('calNext').addEventListener('click', () => moveCal(1));
 $('calToday').addEventListener('click', () => { const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = t.getDate(); renderCal(); });
-$('mCal').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { calSel = +b.dataset.day; renderCal(); } });
+$('mCal').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { const d = cfg.ddays[+del.dataset.del]; if (d && confirm(`“${d.name}”을(를) 지울까요?`)) { cfg.ddays.splice(+del.dataset.del, 1); save(); renderDdays(); renderCal(); } return; }
+  const b = e.target.closest('[data-day]');
+  if (b) {
+    // 입력 중이면 이름·시간을 지우지 않고 날짜만 바꾼다
+    const keep = calAdd && $('evName') ? { n: $('evName').value, t: $('evTime').value, y: $('evYearly').checked } : null;
+    calSel = +b.dataset.day; renderCal();
+    if (keep) { $('evName').value = keep.n; $('evTime').value = keep.t; $('evYearly').checked = keep.y; }
+    return;
+  }
+  if (e.target.closest('#evOpen')) { calAdd = true; renderCal(); $('evName').focus(); return; }
+  if (e.target.closest('#evCancel')) { calAdd = false; renderCal(); return; }
+  if (e.target.closest('#evSave')) {
+    const name = $('evName').value.trim();
+    if (!name) { $('evName').focus(); $('evName').placeholder = '이름을 넣어주세요'; return; }
+    addDday({ name, date: `${calY}-${pad(calM + 1)}-${pad(calSel)}`, time: $('evTime').value || '', yearly: $('evYearly').checked });
+    calAdd = false; renderCal(); toast(`📅 ${name} 추가했어요`); return;
+  }
+  if (e.target.closest('#evMic')) {
+    const btn = $('evMic'); btn.textContent = '듣는 중…';
+    listenOnce(alts => {
+      if (!$('evName')) return;
+      const t = alts[0], c = parseClock(t, true);
+      $('evName').value = cleanEventName(t) || t;
+      if (c && /\d\s*시|시\s*반/.test(t)) $('evTime').value = `${pad(eventHour(t, c.h))}:${pad(c.m)}`;
+      if (/매년/.test(t)) $('evYearly').checked = true;
+      btn.textContent = '🎤 말로';
+    }, t => { if ($('evName')) $('evName').value = t; }, () => { if ($('evMic')) $('evMic').textContent = '🎤 말로'; });
+    return;
+  }
+  if (e.target === $('mCal') || e.target.closest('[data-mclose]')) calAdd = false;
+});
 
 /* ---- 주간 날씨: 날씨 영역을 누르면 열림 ---- */
 function renderWeek() {
@@ -730,6 +923,132 @@ function renderWeek() {
 }
 function openWeek() { renderWeek(); openModal('mWeek'); }
 $('wxBtn').addEventListener('click', openWeek);
+
+/* ---- 길찾기: 출발·도착을 말로 검색 → 대중교통 경로 (Worker /place, /route) ---- */
+const rt = { from: null, to: null, alt: null, ask: 0, routes: [] };
+const homePlace = () => ({ name: '집', addr: cfg.loc.name, x: +cfg.loc.lon, y: +cfg.loc.lat, home: true });
+const rtBase = () => (cfg.workerUrl || '').replace(/\/$/, '');
+function rtStatus(msg, err) { $('rtStatus').textContent = msg || ''; $('rtStatus').classList.toggle('err', !!err); }
+function renderRouteFields(listening) {
+  document.querySelectorAll('.rtField').forEach(b => {
+    const f = b.dataset.f, p = rt[f];
+    b.querySelector('b').textContent = p ? p.name : (f === 'from' ? '출발지를 말해 주세요' : '도착지를 말해 주세요');
+    b.querySelector('b').classList.toggle('ph', !p);
+    b.querySelector('em').textContent = p && p.addr && p.addr !== p.name ? p.addr : '';
+    b.classList.toggle('listening', listening === f);
+  });
+  $('rtAlt').innerHTML = rt.alt && rt.alt.items.length
+    ? `<span class="muted" style="font-size:calc(13 * var(--u));align-self:center">혹시 여기?</span>` +
+      rt.alt.items.map((p, i) => `<button data-alt="${i}">${esc(p.name)}</button>`).join('') : '';
+}
+function openRoute(opt) {
+  opt = opt || {};
+  if (!rtBase()) { openModal('mRoute'); rt.from = homePlace(); rt.to = null; renderRouteFields(); rtStatus('설정에서 Worker 주소를 먼저 넣어주세요', true);
+    $('rtList').innerHTML = '<div class="muted">길찾기는 버스·지하철과 같은 Worker를 써요</div>'; return; }
+  rt.from = homePlace(); rt.to = null; rt.alt = null; rt.routes = [];
+  $('rtList').innerHTML = '<div class="muted">🎤 도착지를 말하면<br>가장 빠른 길을 찾아드려요</div>';
+  renderRouteFields(); openModal('mRoute');
+  if (opt.from || opt.to) {
+    (opt.from ? searchPlace('from', opt.from, true) : Promise.resolve(true))
+      .then(ok => { if (ok && opt.to) searchPlace('to', opt.to); else if (ok) askPlace('to'); });
+  } else askPlace('to');
+}
+function stopRouteListening() { rt.ask++; stopRec(); renderRouteFields(); }
+function askPlace(f) {
+  const my = ++rt.ask;
+  renderRouteFields(f);
+  const q = f === 'from' ? '어디서 출발하세요?' : '어디로 가세요?';
+  rtStatus(q);
+  say(q, () => {
+    if (my !== rt.ask || !$('mRoute').classList.contains('open')) return;
+    listenOnce(alts => {
+      if (my !== rt.ask || !$('mRoute').classList.contains('open')) return;
+      renderRouteFields();
+      searchPlace(f, cleanPlace(alts[0]));
+    }, t => { if (my === rt.ask) rtStatus('“' + t + '”'); }, err => {
+      if (my !== rt.ask) return;
+      renderRouteFields();
+      rtStatus(err === 'not-allowed' ? '마이크 권한을 허용해 주세요' : '잘 못 들었어요. 🎤를 눌러 다시 말해 주세요', true);
+    });
+  });
+}
+// "강남역으로 가는 길" → "강남역", "서울역까지" → "서울역" (이름 끝의 '로'는 안 지움: 종로)
+function cleanPlace(t) {
+  return String(t || '').trim()
+    .replace(/[.?!]+$/, '')
+    .replace(/\s*(에서|으로|로|까지|에)\s*(가는\s*(길|방법).*|가고\s*싶.*|갈래.*|가\s*줘.*|가자.*|출발.*|가요.*|갈\s*거.*)$/, '')
+    .replace(/\s*(가는\s*(길|방법).*|어떻게\s*가.*|가고\s*싶.*|가\s*줘.*)$/, '')
+    .replace(/\s*(까지|에서|이요|요)$/, '').trim();
+}
+async function searchPlace(f, q, quiet) {
+  if (!q) { rtStatus('잘 못 들었어요. 🎤를 눌러 다시 말해 주세요', true); return false; }
+  if (/^(우리\s*)?집$/.test(q)) { rt[f] = homePlace(); rt.alt = null; renderRouteFields(); return afterPlace(f, quiet); }
+  rtStatus(`“${q}” 찾는 중…`);
+  try {
+    const r = await fetch(`${rtBase()}/place?q=${encodeURIComponent(q)}&x=${cfg.loc.lon}&y=${cfg.loc.lat}`).then(r => r.json());
+    if (r.error) throw new Error(r.error);
+    if (!r.items || !r.items.length) { rtStatus(`“${q}”을(를) 못 찾았어요. 🎤를 눌러 다시 말해 주세요`, true); say('장소를 못 찾았어요. 다시 말해 주세요.'); return false; }
+    rt[f] = r.items[0]; rt.alt = { f, items: r.items.slice(1, 4) };
+    renderRouteFields();
+    return afterPlace(f, quiet);
+  } catch (e) { rtStatus('장소 검색이 안 돼요. Worker 설정(KAKAO_KEY)을 확인해 주세요', true); return false; }
+}
+function afterPlace(f, quiet) {
+  if (rt.from && rt.to) { findRoute(); return true; }
+  if (!quiet && f === 'from') askPlace('to');
+  return true;
+}
+const legLabel = l => l.subway ? l.name : `${l.name}번 버스`;
+async function findRoute() {
+  const { from, to } = rt;
+  if (!from || !to) return;
+  rtStatus('가장 빠른 길 찾는 중…');
+  $('rtList').innerHTML = '<div class="muted">찾는 중…</div>';
+  try {
+    const r = await fetch(`${rtBase()}/route?sx=${from.x}&sy=${from.y}&ex=${to.x}&ey=${to.y}`).then(r => r.json());
+    if (r.error) throw new Error(r.error);
+    rt.routes = r.routes || [];
+  } catch (e) { rt.routes = null; }
+  if (from !== rt.from || to !== rt.to) return;   // 그 사이 출발·도착을 바꿈
+  renderRoutes();
+}
+function kakaoLink() {
+  const { from, to } = rt;
+  const web = `https://map.kakao.com/link/to/${encodeURIComponent(to.name)},${to.y},${to.x}`;
+  return `intent://route?sp=${from.y},${from.x}&ep=${to.y},${to.x}&by=PUBLICTRANSIT#Intent;scheme=kakaomap;package=net.daum.android.map;` +
+    `S.browser_fallback_url=${encodeURIComponent(web)};end`;
+}
+function renderRoutes() {
+  const list = rt.routes, map = `<button class="sbtn rtMap" id="rtMap">🗺 카카오맵에서 자세히 보기 (걷는 길 포함)</button>`;
+  if (!list || !list.length) {
+    rtStatus(list ? '경로를 못 찾았어요' : '경로 검색이 안 돼요', true);
+    $('rtList').innerHTML = `<div class="muted">${list ? '서울 밖이거나 걸어갈 만큼 가까운 곳일 수 있어요.' : 'Worker 설정(대중교통환승경로 서비스 신청)을 확인해 주세요.'}<br>카카오맵에서 확인해 보세요.</div>` + map;
+    if (list) say('경로를 못 찾았어요. 카카오맵에서 확인해 보세요.');
+    return;
+  }
+  $('rtList').innerHTML = list.map((r, i) => {
+    const tr = r.legs.length - 1;
+    return `<div class="rc"><div class="rcTop"><b>${r.time}분</b><span>${tr ? '환승 ' + tr + '회' : '한 번에'}${r.distance ? ' · ' + (r.distance / 1000).toFixed(1) + 'km' : ''}</span>` +
+      `${i === 0 ? '<span class="tag">가장 빨라요</span>' : ''}</div>` +
+      r.legs.map(l => `<div class="leg">${l.subway
+        ? `<span class="badge line" style="background:${LINE_COLORS[l.name] || 'var(--accent)'}">${esc(l.name.replace(/호선$|선$/, ''))}</span>`
+        : `<span class="badge">${esc(l.name)}</span>`}<span>${esc(l.from)} → ${esc(l.to)}</span></div>`).join('') + '</div>';
+  }).join('') + map;
+  const b = list[0];
+  rtStatus(`${b.time}분 걸려요`);
+  say(`${rt.to.name}까지 가장 빠른 길은 ${b.time}분 걸려요. ` +
+    b.legs.map((l, i) => `${i ? '그다음 ' : ''}${l.from}에서 ${legLabel(l)}를 타고 ${l.to}에서 내리세요.`).join(' '));
+}
+$('mRoute').addEventListener('click', e => {
+  const f = e.target.closest('.rtField');
+  if (f) { stopRec(); askPlace(f.dataset.f); return; }
+  const a = e.target.closest('[data-alt]');
+  if (a && rt.alt) { stopRouteListening(); rt[rt.alt.f] = rt.alt.items[+a.dataset.alt]; rt.alt = null; renderRouteFields(); afterPlace('x'); return; }
+  if (e.target.closest('#rtHome')) { stopRouteListening(); rt.from = homePlace(); renderRouteFields(); afterPlace('from'); return; }
+  if (e.target.closest('#rtSwap')) { stopRouteListening(); [rt.from, rt.to] = [rt.to, rt.from]; rt.alt = null; renderRouteFields(); if (rt.from && rt.to) findRoute(); return; }
+  if (e.target.closest('#rtMap') && rt.from && rt.to) { location.href = kakaoLink(); return; }
+  if (e.target === $('mRoute') || e.target.closest('[data-mclose]')) { stopRouteListening(); try { speechSynthesis.cancel(); } catch (x) {} }
+});
 
 /* ================= 버스·지하철 (Cloudflare Worker 경유) ================= */
 /* 도착정보: 평소엔 API를 부르지 않는다. "도착 정보 보기"를 누르면 설정한 시간(기본 15분) 동안 30초마다 조회하고 자동으로 멈춘다. */
@@ -763,6 +1082,7 @@ function renderTransitIdle() {
       `<br><small>지금 저장된 것: Worker ${cfg.workerUrl ? '✓' : '✗'} · 버스 ${cfg.bus.length}곳 · 지하철 ${cfg.subway.length}곳</small></div>`;
 }
 $('transitCard').addEventListener('click', e => {
+  if (e.target.closest('#trRoute')) return openRoute();
   if (e.target.closest('#trStop')) return stopTransit();
   if (e.target.closest('[data-go]')) return startTransit();
 });
@@ -809,7 +1129,7 @@ async function loadTransit() {
   $('transit').innerHTML = `<div id="trList">${parts.sort(byEta).map(p => p.html).join('')}</div>`;
   trData = collected.sort(byEta);
   const d = new Date(), left = Math.max(1, Math.ceil((trUntil - Date.now()) / 60000));
-  $('trUpd').textContent = `${d.getHours()}:${pad(d.getMinutes())} 기준`;
+  $('trUpd').textContent = `${d.getHours()}:${pad(d.getMinutes())}`;
   $('trStop').textContent = `끄기 · ${left}분`;
 }
 /* 정렬용: 몇 초 뒤 도착하는지 추정. 출발대기·이미 떠난 열차는 뒤로, 운행종료·알 수 없음은 맨 뒤로 */
@@ -928,25 +1248,155 @@ function nextPhoto() {
 }
 
 /* ================= 시트 열고 닫기 ================= */
-function openSheet(id) { closeModals(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.sheet').classList.remove('open')));
+function openSheet(id) { closeModals(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); placeYT(); }
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { b.closest('.sheet').classList.remove('open'); placeYT(); }));
 
 /* ================= 음악 ================= */
+/* panel 모드: 유튜브 플레이어를 패널 안에 두고 바로 재생 (다른 앱·창이 안 뜸). 검색어는 Worker /yt 로 첫 번째 재생목록을 찾는다.
+   패널 재생이 안 되면(Worker·키 없음 등) Brave로 연다. */
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.style.display = 'none'; }, ms || 3000);
+}
 function renderPlaylists() {
   $('playlists').innerHTML = cfg.playlists.map((p, i) =>
     `<button class="tile" data-i="${i}">▶ ${esc(p.name)}<small>${/playlist|list=/.test(p.url) ? '재생목록' : /search_query/.test(p.url) ? '유튜브 검색' : '유튜브'}</small></button>`).join('')
     || '<div class="muted">설정에서 음악 목록을 넣어주세요</div>';
-  $('playlists').querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => playMusic(cfg.playlists[+b.dataset.i].url)));
+  $('playlists').querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => { const p = cfg.playlists[+b.dataset.i]; playMusic(p.url, p.name); }));
+  $('musicHelp').textContent = cfg.openMode === 'panel'
+    ? '누르면 이 화면에서 바로 재생돼요. 닫아도 음악은 계속 나와요. 🎤 말하기로 "임영웅 노래 틀어줘"처럼 찾아도 돼요.'
+    : '누르면 Brave에서 열려요. 다 들으면 ◀ 뒤로가기로 이 화면에 돌아오세요. 음악은 계속 나와요.';
+  updateNowPlaying();
 }
-function playMusic(url) {
-  if (cfg.openMode === 'brave' && /Android/i.test(navigator.userAgent)) {
+function parseYT(url) {
+  try {
+    const u = new URL(url), q = u.searchParams;
+    if (q.get('list')) return { kind: 'playlist', id: q.get('list') };
+    if (q.get('v')) return { kind: 'video', id: q.get('v') };
+    if (u.hostname === 'youtu.be' && u.pathname.length > 1) return { kind: 'video', id: u.pathname.slice(1) };
+    if (q.get('search_query')) return { kind: 'search', q: q.get('search_query') };
+  } catch (e) {}
+  return null;
+}
+async function ytSearch(q) {
+  let cache; try { cache = JSON.parse(store.get('momYtCache') || '{}'); } catch (e) { cache = {}; }
+  const hit = cache[q];
+  if (hit && Date.now() - hit.t < 7 * 86400000) return hit;
+  const base = (cfg.workerUrl || '').replace(/\/$/, '');
+  if (!base) throw new Error('no worker');
+  const r = await fetch(`${base}/yt?q=${encodeURIComponent(q)}`).then(r => r.json());
+  if (r.error || !r.id) throw new Error(r.error || 'no result');
+  cache[q] = { kind: r.kind, id: r.id, title: r.title, t: Date.now() };
+  const keys = Object.keys(cache); if (keys.length > 60) delete cache[keys[0]];
+  store.set('momYtCache', JSON.stringify(cache));
+  return cache[q];
+}
+let ytPlayer = null, ytLoading = null, nowPlaying = null, ytErrors = 0;
+function loadYT() {
+  if (ytLoading) return ytLoading;
+  ytLoading = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = res;
+    const sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => rej(new Error('youtube api'));
+    document.head.appendChild(sc);
+    setTimeout(() => rej(new Error('youtube timeout')), 15000);
+  }).then(() => new Promise(res => {
+    ytPlayer = new YT.Player('ytPlayer', {
+      width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+      events: { onReady: () => res(ytPlayer), onStateChange: ytState, onError: ytError }
+    });
+  }));
+  ytLoading.catch(() => { ytLoading = null; });
+  return ytLoading;
+}
+function ytState(e) {
+  if (!nowPlaying) return;
+  if (e.data === 1) { ytErrors = 0; nowPlaying.playing = true; const d = ytPlayer.getVideoData && ytPlayer.getVideoData(); if (d && d.title) nowPlaying.song = d.title; }
+  else if (e.data === 2) nowPlaying.playing = false;
+  else if (e.data === 0 && nowPlaying.kind === 'video') nowPlaying.playing = false;
+  updateNowPlaying();
+}
+function ytError() {   // 퍼가기 금지 곡 등은 건너뛴다
+  if (!nowPlaying) return;
+  if (nowPlaying.kind === 'playlist' && ++ytErrors < 6) { setTimeout(() => ytPlayer.nextVideo(), 600); return; }
+  toast('이 곡은 패널에서 틀 수 없어요. 다른 걸 골라주세요.'); stopMusic();
+}
+async function playInPanel(target) {
+  await loadYT();
+  nowPlaying = { kind: target.kind, title: target.title || '', song: '', playing: true };
+  ytErrors = 0;
+  if (target.kind === 'playlist') ytPlayer.loadPlaylist({ list: target.id, listType: 'playlist', index: 0 });
+  else ytPlayer.loadVideoById(target.id);
+  ytPlayer.setVolume(100);
+  updateNowPlaying();
+}
+function stopMusic() {
+  try { ytPlayer && ytPlayer.stopVideo(); } catch (e) {}
+  nowPlaying = null; updateNowPlaying();
+}
+function musicToggle() {
+  if (!nowPlaying || !ytPlayer) return;
+  if (nowPlaying.playing) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+}
+let duckVol = null;   // 말할 때 음악 소리 줄이기
+function duck(on) {
+  if (!ytPlayer || !nowPlaying || !nowPlaying.playing) { if (!on) duckVol = null; return; }
+  try {
+    if (on && duckVol == null) { duckVol = ytPlayer.getVolume(); ytPlayer.setVolume(Math.min(duckVol, 15)); }
+    else if (!on && duckVol != null) { ytPlayer.setVolume(duckVol); duckVol = null; }
+  } catch (e) {}
+}
+function updateNowPlaying() {
+  const on = !!nowPlaying;
+  $('np').hidden = !on;
+  $('btnMusic').classList.toggle('playing', on && nowPlaying.playing);
+  $('btnMusic').querySelector('.lb').textContent = on ? (nowPlaying.playing ? '재생 중' : '멈춤') : '음악';
+  if (on) {
+    $('npTitle').textContent = nowPlaying.song || nowPlaying.title || '유튜브';
+    $('npToggle').textContent = nowPlaying.playing ? '⏸ 잠시 멈춤' : '▶ 계속 듣기';
+  }
+  placeYT();
+}
+function placeYT() {
+  const box = $('ytBox');
+  if (nowPlaying && $('sMusic').classList.contains('open')) {
+    requestAnimationFrame(() => {
+      const r = $('ytSlot').getBoundingClientRect();
+      Object.assign(box.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    });
+  } else Object.assign(box.style, { left: '-10000px', top: '0px', width: '320px', height: '180px' });
+}
+addEventListener('resize', placeYT);
+$('sMusic').querySelector('.sheetBody').addEventListener('scroll', placeYT);
+$('npToggle').addEventListener('click', musicToggle);
+$('npNext').addEventListener('click', () => { try { nowPlaying.kind === 'playlist' ? ytPlayer.nextVideo() : ytPlayer.seekTo(0); } catch (e) {} });
+$('npPrev').addEventListener('click', () => { try { nowPlaying.kind === 'playlist' ? ytPlayer.previousVideo() : ytPlayer.seekTo(0); } catch (e) {} });
+$('npStop').addEventListener('click', stopMusic);
+
+function openExternal(url, mode) {
+  if (mode === 'brave' && /Android/i.test(navigator.userAgent)) {
     const u = new URL(url);
-    location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.brave.browser;` +
-      `S.browser_fallback_url=${encodeURIComponent(url)};end`;
+    location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;action=android.intent.action.VIEW;` +
+      `category=android.intent.category.BROWSABLE;package=com.brave.browser;S.browser_fallback_url=${encodeURIComponent(url)};end`;
   } else {
     window.open(url, '_blank');
   }
-  $('sMusic').classList.remove('open');
+}
+async function playMusic(url, name) {
+  if (cfg.openMode !== 'panel') { openExternal(url, cfg.openMode); $('sMusic').classList.remove('open'); placeYT(); return; }
+  const t = parseYT(url);
+  try {
+    if (!t) throw new Error('not youtube');
+    toast('🎵 ' + (name || t.q || '음악') + ' 준비 중…', 2500);
+    const target = t.kind === 'search' ? await ytSearch(t.q) : t;
+    await playInPanel(Object.assign({ title: name || t.q }, target, { title: name || target.title || t.q }));
+    toast('🎵 ' + (name || target.title || '음악') + ' 재생해요');
+  } catch (e) {
+    toast('패널에서 못 틀어서 Brave로 열어요');
+    openExternal(url, 'brave');
+  }
 }
 
 /* ================= 알람 ================= */
@@ -1031,7 +1481,7 @@ function updateTimer() {
   if (timerEnd && left <= 0) { setTimer(0); ring('타이머 끝!', false); return; }
   const s = Math.ceil(left / 1000), txt = `${pad(s / 60 | 0)}:${pad(s % 60)}`;
   $('tDisp').textContent = txt;
-  $('btnTimer').textContent = timerEnd ? `⏲ ${txt}` : '⏲ 타이머';
+  $('btnTimer').querySelector('.lb').textContent = timerEnd ? txt : '타이머';
   $('btnTimer').classList.toggle('running', !!timerEnd);
 }
 
@@ -1062,56 +1512,33 @@ $('btnFrame').addEventListener('click', () => {
 });
 $('frame').addEventListener('click', () => $('frame').classList.remove('open'));
 
-/* ================= 설정 (톱니 1.5초 길게 누르기) ================= */
-/* 손가락이 살짝 움직이거나 브라우저가 터치를 취소(pointercancel)해도 끊기지 않도록 손 뗄 때(pointerup)만 취소한다. */
-let gearT = null, gearToastT = null;
-const gear = $('gear');
-gear.addEventListener('contextmenu', e => e.preventDefault());
-gear.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  clearTimeout(gearT);
-  gear.classList.add('hold');
-  gearT = setTimeout(() => { gearT = null; gear.classList.remove('hold'); openSettings(); }, 1500);
-});
-document.addEventListener('pointerup', () => {
-  if (!gearT) return;
-  clearTimeout(gearT); gearT = null; gear.classList.remove('hold');
-  const t = $('gearToast'); t.style.display = 'block';
-  clearTimeout(gearToastT); gearToastT = setTimeout(() => { t.style.display = 'none'; }, 2500);
-});
+/* ================= 설정 (하단 ⚙️ 버튼) ================= */
+$('btnSet').addEventListener('click', openSettings);
 if (new URLSearchParams(location.search).has('setup')) setTimeout(openSettings, 300);
 
 const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
 function fillSettings() {
   $('cLocName').value = cfg.loc.name; $('cLat').value = cfg.loc.lat; $('cLon').value = cfg.loc.lon;
   $('cInterval').value = cfg.photoInterval;
-  $('cDdays').value = cfg.ddays.map(d => [d.name, d.date].concat(d.yearly ? ['매년'] : []).join('|')).join('\n');
   $('cWorker').value = cfg.workerUrl;
   $('cTransitFor').value = transitFor();
   const c = apiCount(), per = transitFor() * 2 + 1;
   $('cTransitInfo').innerHTML = `평소엔 부르지 않고, 패널의 <b>도착 정보 보기</b>를 누르면 이 시간 동안 30초마다 불러와요.<br>` +
     `한 번 누를 때 정류장·역 하나당 최대 ${per}회 (지금 등록: 버스 ${cfg.bus.length}곳 → ${per * cfg.bus.length}회 · 지하철 ${cfg.subway.length}곳 → ${per * cfg.subway.length}회)<br>` +
     `오늘 이 폰에서 부른 횟수: 버스 <b>${c.bus}</b>회 · 지하철 <b>${c.subway}</b>회`;
-  $('cBus').value = cfg.bus.map(b => [b.ars, b.name, b.routes.join(',')].join('|')).join('\n');
-  $('cSubway').value = cfg.subway.map(s => [s.station, s.line].join('|')).join('\n');
-  $('cPlaylists').value = cfg.playlists.map(p => `${p.name}|${p.url}`).join('\n');
+  renderSetLists();
   $('cOpenMode').value = cfg.openMode;
+  $('cWake').value = cfg.wake || ''; $('cWakeWords').value = cfg.wakeWords || '';
   $('cNightOn').value = cfg.night.on; $('cNightOff').value = cfg.night.off; $('cNightLevel').value = String(cfg.night.level);
   $('cTheme').value = cfg.theme || 'light';
 }
 function readSettings() {
   cfg.loc = { name: $('cLocName').value.trim() || '우리 동네', lat: +$('cLat').value || DEFAULT.loc.lat, lon: +$('cLon').value || DEFAULT.loc.lon };
   cfg.photoInterval = Math.max(3, +$('cInterval').value || 12);
-  cfg.ddays = lines($('cDdays').value).map(l => l.split('|').map(x => x.trim()))
-    .filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p[1] || '')).map(p => ({ name: p[0], date: p[1], yearly: p[2] === '매년' }));
   cfg.workerUrl = $('cWorker').value.trim().replace(/\/+$/, '');
   if (cfg.workerUrl && !/^https?:\/\//i.test(cfg.workerUrl)) cfg.workerUrl = 'https://' + cfg.workerUrl;
-  cfg.bus = lines($('cBus').value).map(l => l.split('|').map(x => x.trim()))
-    .map(p => ({ ars: p[0], name: p[1] || p[0], routes: (p[2] || '').split(',').map(x => x.trim()).filter(Boolean) }));
-  cfg.subway = lines($('cSubway').value).map(l => l.split('|').map(x => x.trim())).map(p => ({ station: p[0].replace(/역$/, ''), line: p[1] || '' }));
-  cfg.playlists = lines($('cPlaylists').value).map(l => { const i = l.indexOf('|'); return i > 0 ? { name: l.slice(0, i).trim(), url: l.slice(i + 1).trim() } : null; })
-    .filter(p => p && /^https?:\/\//.test(p.url));
   cfg.openMode = $('cOpenMode').value;
+  cfg.wake = $('cWake').value; cfg.wakeWords = $('cWakeWords').value.trim() || DEFAULT.wakeWords;
   cfg.night = { on: $('cNightOn').value, off: $('cNightOff').value, level: +$('cNightLevel').value };
   cfg.theme = $('cTheme').value;
   cfg.transitFor = Math.min(180, Math.max(1, Math.round(+$('cTransitFor').value || DEFAULT.transitFor)));
@@ -1122,23 +1549,112 @@ function checkSettings() {
   const errs = [];
   const w = $('cWorker').value.trim();
   if (w && (/[|\s]/.test(w) || !/\./.test(w)))
-    errs.push(`Worker 주소칸에 주소가 아닌 값이 있어요: “${w}” → 정류장은 아래 버스칸에 넣어주세요`);
-  lines($('cBus').value).forEach(l => {
-    const ars = l.split('|')[0].trim();
-    if (!/^\d{5}$/.test(ars)) errs.push(`버스칸 “${l}” → 맨 앞은 정류소번호 5자리여야 해요 (예: 04107|텐즈힐아파트|)`);
-  });
-  lines($('cSubway').value).forEach(l => {
-    const st = l.split('|')[0].trim();
-    if (/^\d+$/.test(st)) errs.push(`지하철칸 “${l}” → 숫자는 버스 정류소번호예요. 버스칸으로 옮겨주세요`);
-  });
+    errs.push(`Worker 주소칸에 주소가 아닌 값이 있어요: “${w}” → https://로 시작하는 Worker 주소만 넣어주세요`);
   return errs;
 }
+
+/* ---- 설정 목록: 바로 저장되는 항목들 (다가오는 날·정류장·음악) ---- */
+const fmtTime = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${pad(m)}`; };
+const ytSearchUrl = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+function renderSetLists() {
+  const dd = cfg.ddays.map((d, i) => ({ d, i })).sort((a, b) => a.d.date.slice(d0(a.d)).localeCompare(b.d.date.slice(d0(b.d))));
+  $('cDdayList').innerHTML = dd.length ? dd.map(({ d, i }) => {
+    const [y, m, day] = d.date.split('-').map(Number);
+    return `<div class="item"><span>${esc(d.name)} <small>${d.yearly ? '매년 ' : y + '년 '}${m}월 ${day}일${d.time ? ' ' + fmtTime(d.time) : ''}</small></span><button class="x" data-dd="${i}">삭제</button></div>`;
+  }).join('') : '<div class="muted">아직 없어요</div>';
+  const st = cfg.bus.map((b, i) => `<div class="item"><span>🚌 ${esc(b.name)} <small>${esc(b.ars)}${b.routes && b.routes.length ? ' · ' + esc(b.routes.join(', ')) + '번만' : ''}</small></span><button class="x" data-bus="${i}">삭제</button></div>`)
+    .concat(cfg.subway.map((x, i) => `<div class="item"><span>🚇 ${esc(x.station)}역 <small>${esc(x.line || '모든 노선')}</small></span><button class="x" data-sub="${i}">삭제</button></div>`));
+  $('cStopList').innerHTML = st.length ? st.join('') : '<div class="muted">아직 없어요. 아래 버튼으로 근처 정류장을 골라주세요</div>';
+  $('cMusicList').innerHTML = cfg.playlists.length ? cfg.playlists.map((p, i) => `<span class="chipx">${esc(p.name)}<button data-pl="${i}" aria-label="삭제">✕</button></span>`).join('')
+    : '<div class="muted">아직 없어요</div>';
+}
+const d0 = d => d.yearly ? 5 : 0;   // 매년이면 월-일로만 정렬
+function addMusic(name) {
+  name = String(name || '').trim();
+  if (!name) return false;
+  if (!cfg.playlists.some(p => p.name === name)) cfg.playlists.push({ name, url: ytSearchUrl(name) });
+  save(); return true;
+}
+function addDday(ev) { cfg.ddays.push(ev); save(); renderDdays(); if ($('sSettings').classList.contains('open')) renderSetLists(); }
+$('setBody').addEventListener('click', e => {
+  const t = e.target.closest('[data-dd],[data-bus],[data-sub],[data-pl]');
+  if (!t) return;
+  if (t.dataset.dd != null) { const d = cfg.ddays[+t.dataset.dd]; if (!confirm(`“${d.name}”을(를) 지울까요?`)) return; cfg.ddays.splice(+t.dataset.dd, 1); renderDdays(); }
+  else if (t.dataset.bus != null) cfg.bus.splice(+t.dataset.bus, 1);
+  else if (t.dataset.sub != null) cfg.subway.splice(+t.dataset.sub, 1);
+  else if (t.dataset.pl != null) cfg.playlists.splice(+t.dataset.pl, 1);
+  save(); renderSetLists(); if (!transitActive()) renderTransitIdle();
+});
+$('cDdayAdd').addEventListener('click', () => openCal(true));
+$('cMusicAdd').addEventListener('click', () => { if (addMusic($('cMusicNew').value)) { $('cMusicNew').value = ''; renderSetLists(); } });
+$('cMusicNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('cMusicAdd').click(); });
+
+/* ---- 근처 정류장·역 고르기 (Worker /stops) ---- */
+let stData = { bus: [], subway: [] };
+const stBase = () => ($('cWorker').value.trim() || cfg.workerUrl || '').replace(/\/+$/, '').replace(/^(?!https?:\/\/)/i, 'https://');
+function openStops() {
+  if (!$('cWorker').value.trim() && !cfg.workerUrl) { alert('먼저 Worker 주소를 넣어주세요'); return; }
+  openModal('mStops'); stData = { bus: [], subway: [] }; renderStops(); stNear();
+}
+function stNear() {
+  $('stWhere').textContent = '내 위치 찾는 중…';
+  if (!navigator.geolocation) return stLoad(`x=${cfg.loc.lon}&y=${cfg.loc.lat}`, cfg.loc.name + ' 근처');
+  navigator.geolocation.getCurrentPosition(
+    p => stLoad(`x=${p.coords.longitude.toFixed(5)}&y=${p.coords.latitude.toFixed(5)}`, '지금 위치 근처'),
+    () => stLoad(`x=${cfg.loc.lon}&y=${cfg.loc.lat}`, cfg.loc.name + ' 근처 (위치 권한 없음)'),
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+}
+async function stLoad(qs, where) {
+  $('stWhere').textContent = '찾는 중…';
+  $('stBus').innerHTML = $('stSub').innerHTML = '<div class="muted">찾는 중…</div>';
+  try {
+    const r = await fetch(`${stBase()}/stops?${qs}`).then(r => r.json());
+    if (r.error) throw new Error(r.error);
+    stData = { bus: r.bus || [], subway: r.subway || [] };
+    $('stWhere').textContent = where;
+  } catch (e) { stData = { bus: [], subway: [] }; $('stWhere').textContent = '못 불러왔어요 (Worker 설정 확인)'; }
+  renderStops();
+  // 같은 이름 정류장(길 건너편)을 구분하도록 지나가는 버스의 방향을 덧붙인다
+  stData.bus.slice(0, 8).forEach(b => {
+    if (b.dirs != null) return;
+    b.dirs = '';
+    fetch(`${stBase()}/bus?arsId=${b.ars}`).then(r => r.json()).then(r => {
+      const dirs = [...new Set((r.items || []).map(i => i.dir).filter(Boolean))].slice(0, 2);
+      b.dirs = dirs.length ? dirs.join(', ') + ' 방면' : '';
+      b.routes = (r.items || []).slice(0, 5).map(i => i.route).join(', ');
+      renderStops();
+    }).catch(() => {});
+  });
+}
+function renderStops() {
+  const hasBus = a => cfg.bus.some(b => b.ars === a), hasSub = (s, l) => cfg.subway.some(x => x.station === s && x.line === l);
+  const dist = d => d ? ` · ${d}m` : '';
+  $('stBus').innerHTML = stData.bus.length ? stData.bus.map((b, i) =>
+    `<button class="stItem ${hasBus(b.ars) ? 'on' : ''}" data-sb="${i}"><span><b>${esc(b.name)}</b><small>${esc(b.dirs || '')}${b.dirs ? ' · ' : ''}${b.ars}${dist(b.dist)}</small>` +
+    `${b.routes ? `<small>${esc(b.routes)}</small>` : ''}</span><span class="ck">✓</span></button>`).join('') : '<div class="muted">근처 정류장이 없어요</div>';
+  $('stSub').innerHTML = stData.subway.length ? stData.subway.map((x, i) =>
+    `<button class="stItem ${hasSub(x.station, x.line) ? 'on' : ''}" data-ss="${i}"><span><b>${esc(x.station)}역</b><small>${esc(x.label || x.line || '')}${dist(x.dist)}</small></span><span class="ck">✓</span></button>`).join('')
+    : '<div class="muted">근처 역이 없어요</div>';
+}
+$('mStops').addEventListener('click', e => {
+  const b = e.target.closest('[data-sb]'), x = e.target.closest('[data-ss]');
+  if (b) { const it = stData.bus[+b.dataset.sb]; const i = cfg.bus.findIndex(v => v.ars === it.ars);
+    if (i >= 0) cfg.bus.splice(i, 1); else cfg.bus.push({ ars: it.ars, name: it.name, routes: [] }); }
+  else if (x) { const it = stData.subway[+x.dataset.ss]; const i = cfg.subway.findIndex(v => v.station === it.station && v.line === it.line);
+    if (i >= 0) cfg.subway.splice(i, 1); else cfg.subway.push({ station: it.station, line: it.line }); }
+  else if (e.target.closest('#stNear')) return stNear();
+  else if (e.target.closest('#stFind')) { const q = $('stQ').value.trim(); if (q) stLoad(`q=${encodeURIComponent(q)}&x=${cfg.loc.lon}&y=${cfg.loc.lat}`, `“${q}” 검색 결과`); return; }
+  else { if (e.target === $('mStops') || e.target.closest('[data-mclose]')) { renderSetLists(); if (!transitActive()) renderTransitIdle(); } return; }
+  save(); renderStops(); renderSetLists(); if (!transitActive()) renderTransitIdle();
+});
+$('stQ').addEventListener('keydown', e => { if (e.key === 'Enter') $('stFind').click(); });
+$('cStopAdd').addEventListener('click', openStops);
 function saveSettings() {
   const errs = checkSettings();
   $('setErr').innerHTML = errs.map(e => '⚠️ ' + esc(e)).join('<br>');
   $('setErr').style.display = errs.length ? 'block' : 'none';
   if (errs.length) { $('sSettings').classList.add('open'); return; }
-  readSettings(); save(); applyTheme(); $('sSettings').classList.remove('open'); refreshAll(); loadPhotos();
+  readSettings(); save(); applyTheme(); wakeApply(); $('sSettings').classList.remove('open'); refreshAll(); loadPhotos();
 }
 $('cSave').addEventListener('click', saveSettings);
 // 위쪽 "닫기"로 나가도 입력한 내용이 사라지지 않게 저장한다.
@@ -1169,20 +1685,54 @@ $('cImport').addEventListener('click', () => {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, voiceCloseT = null;
 
-function say(text) {
+/* 소리 내서 말하기. onEnd: 다 말한 뒤 (안드로이드에서 onend가 안 올 때를 대비해 시간으로도 끝냄) */
+function say(text, onEnd) {
+  let fired = false;
+  const done = () => { if (fired) return; fired = true; clearTimeout(t); if (onEnd) onEnd(); };
+  const t = setTimeout(done, 1200 + String(text).length * 170);
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 0.95;
+    u.lang = 'ko-KR'; u.rate = 0.95; u.onend = done; u.onerror = done;
     speechSynthesis.speak(u);
-  } catch (e) {}
+  } catch (e) { done(); }
 }
+const speaking = () => { try { return speechSynthesis.speaking; } catch (e) { return false; } };
+
+/* 한 번 듣기. 한 번에 하나만 듣도록 호출어 듣기를 잠시 멈추고 시작한다. */
+function stopRec() {
+  const r = rec; rec = null;
+  if (r) { r.onresult = r.onerror = null; r.onend = null; try { r.abort(); } catch (e) {} }
+  wakeResume();
+}
+function listenOnce(onFinal, onInterim, onFail) {
+  if (!SR) { onFail('unsupported'); return; }
+  const wasWaking = wakePause();
+  if (rec) { const old = rec; rec = null; old.onresult = old.onerror = old.onend = null; try { old.abort(); } catch (e) {} }
+  duck(true);
+  const r = rec = new SR();
+  r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+  let done = false;
+  const finish = () => { if (rec === r) rec = null; duck(false); wakeResume(); };
+  r.onresult = e => {
+    const x = e.results[e.results.length - 1];
+    if (onInterim) onInterim(x[0].transcript);
+    if (!x.isFinal || done) return;
+    done = true; finish();
+    onFinal(Array.from(x).map(a => a.transcript));
+  };
+  r.onerror = e => { if (done) return; done = true; finish(); onFail(e.error); };
+  r.onend = () => { if (done) return; done = true; finish(); onFail('no-speech'); };
+  // 호출어 듣기를 막 끈 직후엔 마이크가 바로 안 풀릴 수 있어 살짝 기다린다
+  setTimeout(() => { if (rec !== r) return; try { r.start(); } catch (e) { if (!done) { done = true; finish(); onFail('start'); } } }, wasWaking ? 350 : 0);
+}
+
 function voiceDone(reply, keepOpenMs) {
   $('voice').classList.remove('listening');
   $('vStatus').textContent = '';
   $('vReply').textContent = reply;
   $('vHelp').style.display = 'none';
-  if (reply) say(reply);
+  if (reply) { duck(true); say(reply, () => duck(false)); }
   clearTimeout(voiceCloseT);
   voiceCloseT = setTimeout(() => $('voice').classList.remove('open'), keepOpenMs || 3500);
 }
@@ -1193,30 +1743,83 @@ function startVoice() {
   $('voice').classList.add('open', 'listening');
   $('vStatus').textContent = '듣고 있어요…';
   $('vHeard').textContent = ''; $('vReply').textContent = ''; $('vHelp').style.display = '';
-  if (rec) try { rec.abort(); } catch (e) {}
-  rec = new SR();
-  rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
-  let handled = false;
-  rec.onresult = e => {
-    const r = e.results[e.results.length - 1];
-    $('vHeard').textContent = '“' + r[0].transcript + '”';
-    if (!r.isFinal || handled) return;
-    handled = true;
-    const alts = Array.from(r).map(a => a.transcript);
-    voiceDone(handleCommand(alts));
-  };
-  rec.onerror = e => {
-    if (handled) return; handled = true;
-    voiceDone(e.error === 'not-allowed' ? '마이크 권한을 허용해 주세요' :
-      e.error === 'no-speech' ? '아무 말도 안 들렸어요. 다시 눌러주세요.' :
-      e.error === 'network' ? '인터넷 연결을 확인해 주세요' : '다시 한 번 말씀해 주세요');
-  };
-  rec.onend = () => { if (!handled) { handled = true; voiceDone('아무 말도 안 들렸어요. 다시 눌러주세요.'); } };
-  try { rec.start(); } catch (e) { voiceDone('다시 한 번 눌러주세요'); }
+  listenOnce(alts => voiceDone(handleCommand(alts)),
+    t => { $('vHeard').textContent = '“' + t + '”'; },
+    err => voiceDone(err === 'not-allowed' ? '마이크 권한을 허용해 주세요' :
+      err === 'no-speech' ? '아무 말도 안 들렸어요. 다시 눌러주세요.' :
+      err === 'network' ? '인터넷 연결을 확인해 주세요' : '다시 한 번 말씀해 주세요'));
+}
+// 호출어 뒤에 이어서 말한 명령을 바로 처리 ("비서야 5분 타이머")
+function runSpoken(text) {
+  clearTimeout(voiceCloseT);
+  $('voice').classList.add('open'); $('voice').classList.remove('listening');
+  $('vHeard').textContent = '“' + text + '”';
+  voiceDone(handleCommand([text]));
 }
 $('btnMic').addEventListener('click', startVoice);
-$('voice').addEventListener('click', e => { if (e.target.id !== 'vMic') { try { rec && rec.abort(); } catch (x) {} $('voice').classList.remove('open'); } });
+$('voice').addEventListener('click', e => { if (e.target.id !== 'vMic') { stopRec(); $('voice').classList.remove('open'); } });
 $('vMic').addEventListener('click', startVoice);
+
+/* ---- 호출어: 마이크를 계속 열어 두고 "비서야" 같은 말이 들리면 반응 ----
+   Chrome 음성인식은 몇 초~1분마다 저절로 끝나서, 끝날 때마다 다시 켠다. 화면이 꺼졌거나 밤 시간엔 쉰다. */
+const hw = { r: null, t: null, paused: false, fails: 0 };
+const wakeOn = () => !!(SR && cfg.wake === 'on');
+const wakeWords = () => (cfg.wakeWords || DEFAULT.wakeWords).split(',').map(w => w.replace(/\s+/g, '')).filter(Boolean);
+function nightNow() {
+  const n = cfg.night || {}; if (!+n.level || !n.on || !n.off) return false;
+  const d = new Date(), cur = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return n.on > n.off ? (cur >= n.on || cur < n.off) : (cur >= n.on && cur < n.off);
+}
+function wakeApply() {
+  const on = wakeOn();
+  $('wakeHint').textContent = on ? `“${wakeWords()[0] || ''}” 불러도 돼요` : '';
+  $('btnMic').classList.toggle('wake', on);
+  if (on) wakeSchedule(500); else wakeStop();
+}
+function wakeStop() {
+  clearTimeout(hw.t);
+  const r = hw.r; hw.r = null;
+  if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
+}
+function wakePause() { const was = !!hw.r; hw.paused = true; wakeStop(); return was; }   // 한 번에 하나만 들으므로 켜고 끄기만
+function wakeResume() { hw.paused = false; wakeSchedule(900); }
+function wakeSchedule(ms) { clearTimeout(hw.t); if (wakeOn()) hw.t = setTimeout(wakeLoop, ms); }
+function wakeLoop() {
+  if (!wakeOn() || hw.r) return;
+  const ringing = $('ring').classList.contains('open');
+  if (hw.paused || rec || speaking() || document.visibilityState !== 'visible' || $('voice').classList.contains('open') || (nightNow() && !ringing))
+    return wakeSchedule(2000);
+  const r = hw.r = new SR();
+  r.lang = 'ko-KR'; r.continuous = true; r.interimResults = false; r.maxAlternatives = 2;
+  r.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (!e.results[i].isFinal) continue;
+      const alts = Array.from(e.results[i]).map(a => a.transcript.trim());
+      // 알람이 울릴 땐 호출어 없이 "꺼"만 해도 끔
+      if ($('ring').classList.contains('open') && alts.some(t => /꺼|그만|멈|알았|일어났/.test(t))) { wakeStop(); runSpoken(alts[0]); return; }
+      for (const t of alts) {
+        // 호출어는 띄어쓰기가 달라도 찾고("비서 야"), 그 뒤 부분만 명령으로 쓴다
+        const m = wakeWords().map(w => t.match(new RegExp(w.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*')))).find(Boolean);
+        if (!m) continue;
+        const rest = t.slice(m.index + m[0].length).replace(/^[\s,.!?~]+/, '').trim();
+        wakeStop();
+        if (rest.length >= 2) runSpoken(rest);
+        else { chime(); startVoice(); }
+        return;
+      }
+    }
+  };
+  r.onerror = e => {
+    hw.r = null;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { cfg.wake = ''; wakeApply(); toast('마이크 권한이 없어서 호출어를 껐어요', 4000); return; }
+    hw.fails = e.error === 'no-speech' || e.error === 'aborted' ? 0 : hw.fails + 1;
+    wakeSchedule(Math.min(30000, 1000 * Math.pow(2, hw.fails)));
+  };
+  r.onend = () => { if (hw.r === r) { hw.r = null; wakeSchedule(300); } };
+  try { r.start(); } catch (e) { hw.r = null; wakeSchedule(3000); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeSchedule(800); else wakeStop(); });
+setInterval(() => { if (wakeOn() && nightNow() && hw.r && !$('ring').classList.contains('open')) wakeStop(); }, 60000);
 
 /* ---- 숫자: "5", "다섯", "오", "열두", "이십" ---- */
 const NATIVE = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9,
@@ -1269,6 +1872,37 @@ function parseClock(t, preferAm) {
   return { h: h % 24, m: mi };
 }
 
+/* ---- 일정 말로 추가: "26년 11월 1일 오후 2시에 여의도에서 친구랑 점심약속 추가해줘" ---- */
+const DATE_RE = /(?:(\d{2,4})\s*년\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일/;
+const TIME_RE = /(오전|오후|아침|낮|저녁|밤|새벽)?\s*\d{1,2}\s*시(?!간)(\s*반|\s*\d{1,2}\s*분)?\s*(에|부터)?/;
+function parseEventDate(t) {
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const m = t.match(DATE_RE);
+  if (m) {
+    let y = m[1] ? (+m[1] < 100 ? 2000 + +m[1] : +m[1]) : today.getFullYear();
+    const mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    if (!m[1] && new Date(y, mo - 1, d) < today) y++;   // 연도 없이 지난 날짜 → 내년
+    return { date: `${y}-${pad(mo)}-${pad(d)}`, y, m: mo, d };
+  }
+  const rel = t.match(/오늘|내일|모레|글피/);
+  if (rel) {
+    const x = new Date(today); x.setDate(x.getDate() + { 오늘: 0, 내일: 1, 모레: 2, 글피: 3 }[rel[0]]);
+    return { date: `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`, y: x.getFullYear(), m: x.getMonth() + 1, d: x.getDate() };
+  }
+  return null;
+}
+// 오전/오후를 안 말하면: 1~6시는 오후, 12시는 낮 12시로 본다 (약속 시간 기준)
+function eventHour(t, h) {
+  if (/(오전|오후|아침|낮|저녁|밤|새벽)/.test(t)) return h;
+  return h === 0 ? 12 : h >= 1 && h <= 6 ? h + 12 : h;
+}
+function cleanEventName(t) {
+  return String(t || '').replace(DATE_RE, ' ').replace(/오늘|내일|모레|글피/, ' ').replace(TIME_RE, ' ').replace(/매년|해마다/g, ' ')
+    .replace(/\s*(을|를)?\s*(달력|캘린더|일정|다가오는\s*날)?\s*(에|에다|에다가)?\s*(추가|등록|넣어|저장|기억|적어).*$/, '')
+    .replace(/^\s*(에|에는)\s+/, '').replace(/\s+/g, ' ').trim();
+}
+
 /* ---- 명령 해석: 반환값 = 말로 해줄 대답 ---- */
 function handleCommand(alts) {
   for (const raw of alts) {
@@ -1284,7 +1918,28 @@ function runCommand(t) {
   if ($('ring').classList.contains('open') && has(/꺼|그만|멈|알았|일어났/)) { stopRing(); return '알람을 껐어요'; }
 
   if (has(/뭐\s*할\s*수|도움말|뭐라고\s*말/))
-    return '타이머, 알람, 음악, 버스, 날씨, 사진, 다가오는 날을 물어보실 수 있어요.';
+    return '타이머, 알람, 음악, 버스, 길찾기, 날씨, 사진, 다가오는 날을 물어보실 수 있어요.';
+
+  // 설정을 말로: 음악 목록 추가 / 일정 추가 / 정류장 추가
+  if (has(/추가|등록|넣어|저장|기억|적어/) && !has(/알람|깨워/)) {
+    if (has(/(음악|노래)\s*(목록)?\s*(에|에다)|(음악|노래)\s*목록|플레이리스트|재생\s*목록/) && !parseEventDate(t)) {
+      const name = t.replace(/^\s*(음악|노래)\s*(목록)?\s*(에다가|에다|에)?\s*/, '')
+        .replace(/\s*(을|를)?\s*((음악|노래)\s*(목록)?\s*(에다가|에다|에)?)?\s*(추가|등록|넣어|저장).*$/, '').trim();
+      if (!name) return '어떤 음악을 넣을까요? "음악에 트로트 추가해줘"처럼 말해 주세요.';
+      addMusic(name);
+      return `음악 목록에 넣었어요: ${name}. "${name} 틀어줘"라고 하면 바로 틀어요.`;
+    }
+    const ev = parseEventDate(t);
+    if (ev) {
+      const c = /\d\s*시/.test(t) ? parseClock(t, true) : null;
+      const time = c ? `${pad(eventHour(t, c.h))}:${pad(c.m)}` : '';
+      const name = cleanEventName(t) || '일정', yearly = /매년|해마다/.test(t);
+      addDday({ name, date: ev.date, time, yearly });
+      const [hh, mm] = time ? time.split(':').map(Number) : [];
+      return `${yearly ? '매년 ' : ''}${ev.m}월 ${ev.d}일${time ? ' ' + spokenTime(hh, mm) : ''}에 ${name}, 추가했어요.`;
+    }
+    if (has(/정류장|정거장|지하철역|버스/)) { openSettings(); setTimeout(openStops, 300); return '근처 정류장을 보여드릴게요. 화면에서 눌러 골라주세요.'; }
+  }
 
   // 지금 시각·날짜
   if (has(/몇\s*시/) && !has(/알람|깨워/)) { const d = new Date(); return `지금은 ${spokenTime(d.getHours(), d.getMinutes())}이에요.`; }
@@ -1322,20 +1977,34 @@ function runCommand(t) {
   }
 
   // 음악
-  if (has(/음악|노래/) && has(/꺼|멈|그만|정지/)) return '음악은 Brave 화면에서 멈춰 주세요.';
+  if (nowPlaying && has(/음악|노래|그만|꺼/) && has(/꺼|멈|그만|정지|끄/)) { stopMusic(); return '음악을 껐어요.'; }
+  if (nowPlaying && has(/다음\s*(곡|노래)|넘겨/)) { try { nowPlaying.kind === 'playlist' ? ytPlayer.nextVideo() : ytPlayer.seekTo(0); } catch (e) {} return '다음 곡이에요.'; }
+  if (nowPlaying && has(/잠깐|일시\s*정지|멈춰/)) { try { ytPlayer.pauseVideo(); } catch (e) {} return '잠시 멈췄어요.'; }
+  if (nowPlaying && !nowPlaying.playing && has(/다시|계속/) && has(/틀어|들려|재생/)) { try { ytPlayer.playVideo(); } catch (e) {} return '다시 틀어요.'; }
+  if (has(/음악|노래/) && has(/꺼|멈|그만|정지/)) return cfg.openMode === 'panel' ? '지금 나오는 음악이 없어요.' : '음악은 Brave 화면에서 멈춰 주세요.';
   if (has(/틀어|들려|재생|켜\s*줘|듣고\s*싶/) || has(/노래|음악/)) {
     const norm = x => x.replace(/\s+/g, '');
     const nt = norm(t);
     const pl = cfg.playlists.find(p => nt.includes(norm(p.name))) ||
       cfg.playlists.find(p => p.name.split(/\s+/).some(w => w.length >= 2 && nt.includes(w)));
-    if (pl) { setTimeout(() => playMusic(pl.url), 1800); return `${pl.name} 틀어드릴게요.`; }
+    if (pl) { setTimeout(() => playMusic(pl.url, pl.name), 1800); return `${pl.name} 틀어드릴게요.`; }
     const q = t.replace(/(좀|한\s*번)?\s*(틀어|들려|재생해|켜)\s*(줘|주세요|줄래|봐)?\.?$/, '').replace(/듣고\s*싶어.*$/, '').trim();
     if (q && !/^(음악|노래)$/.test(q)) {
-      setTimeout(() => playMusic('https://www.youtube.com/results?search_query=' + encodeURIComponent(q)), 1800);
+      setTimeout(() => playMusic('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), q), 1800);
       return `유튜브에서 ${q} 찾아볼게요.`;
     }
     renderPlaylists(); openSheet('sMusic');
     return '어떤 음악을 틀까요? 화면에서 골라주세요.';
+  }
+
+  // 길찾기: "강남역 가는 길 알려줘", "서울역에서 잠실역까지 어떻게 가?"
+  if (has(/가는\s*(길|방법)|어떻게\s*가|길\s*(좀\s*)?(알려|찾|안내)|길\s*찾기/)) {
+    const body = t.replace(/\s*(가는\s*(길|방법)|어떻게\s*가|길\s*(좀\s*)?(알려|찾|안내)|길\s*찾기).*$/, '').trim();
+    const two = body.match(/^(.+?)에서\s+(.+)$/);
+    let from = two ? cleanPlace(two[1]) : '', to = cleanPlace(two ? two[2] : body);
+    if (/^(여기|집|우리\s*집)$/.test(from)) from = '';
+    setTimeout(() => openRoute({ from, to }), 1200);
+    return to ? `${to} 가는 길을 찾아볼게요.` : '어디로 가시는지 말해 주세요.';
   }
 
   // 버스·지하철
@@ -1383,7 +2052,7 @@ function runCommand(t) {
 window.__voiceTest = t => handleCommand([t]);   // 테스트용
 
 /* ================= 시작 ================= */
-function refreshAll() { loadWeather(); renderDdays(); if (transitActive()) loadTransit(); else renderTransitIdle(); }
+function refreshAll() { wakeApply(); loadWeather(); renderDdays(); if (transitActive()) loadTransit(); else renderTransitIdle(); }
 tick(); setInterval(tick, 1000);
 refreshAll(); loadPhotos();
 setInterval(loadWeather, 20 * 60 * 1000);
