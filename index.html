@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14161c">
+<meta name="theme-color" content="#F2F4F6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,165 +11,267 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>엄마 패널</title>
 <style>
   /* 크기 단위: 800×400 화면 기준 1px. 실제 화면에 맞춰 전체가 같은 비율로 줄고 늘어서 한 화면에 딱 들어온다. */
   :root { --u: min(calc(100vw / 800), calc(100vh / 400)); }
   @supports (height: 100svh) { :root { --u: min(calc(100vw / 800), calc(100svh / 400)); } }
+  /* 토스 스타일 색상. 기본은 밝은 테마, 설정에서 어둡게/폰 설정 따르기 선택 */
   :root {
-    --bg: #14161c; --card: #1e2129; --card2: #262a34; --line: #2e3340;
-    --text: #f5f3ee; --dim: #a7adb8; --accent: #ffb86b; --green: #5fd38d; --blue: #6cb4ff; --red: #ff6b6b; --yellow: #ffd166;
+    --bg: #F2F4F6; --card: #FFFFFF; --card2: #F2F4F6; --line: #E5E8EB;
+    --text: #191F28; --sub: #4E5968; --dim: #8B95A1;
+    --accent: #3182F6; --accentPress: #1B64DA; --accentSoft: #E8F3FF; --onAccent: #FFFFFF;
+    --green: #03B26C; --blue: #3182F6; --red: #F04452; --redSoft: #FFEEEE; --yellow: #FE9800; --orange: #FE9800;
+    --scrim: rgba(0, 23, 51, .36); --toast: #191F28; --onToast: #FFFFFF; --photoBg: #E5E8EB;
+  }
+  :root[data-theme="dark"] {
+    --bg: #17171C; --card: #202027; --card2: #2C2C35; --line: #3A3A45;
+    --text: #F2F2F4; --sub: #C3C3C9; --dim: #85858F;
+    --accent: #3B8BFF; --accentPress: #2272EB; --accentSoft: rgba(59, 139, 255, .18); --onAccent: #FFFFFF;
+    --green: #1DC77A; --blue: #3B8BFF; --red: #F66570; --redSoft: rgba(246, 101, 112, .16); --yellow: #FFA733; --orange: #FFA733;
+    --scrim: rgba(0, 0, 0, .6); --toast: #3A3A45; --onToast: #FFFFFF; --photoBg: #202027;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --bg: #17171C; --card: #202027; --card2: #2C2C35; --line: #3A3A45;
+      --text: #F2F2F4; --sub: #C3C3C9; --dim: #85858F;
+      --accent: #3B8BFF; --accentPress: #2272EB; --accentSoft: rgba(59, 139, 255, .18); --onAccent: #FFFFFF;
+      --green: #1DC77A; --blue: #3B8BFF; --red: #F66570; --redSoft: rgba(246, 101, 112, .16); --yellow: #FFA733; --orange: #FFA733;
+      --scrim: rgba(0, 0, 0, .6); --toast: #3A3A45; --onToast: #FFFFFF; --photoBg: #202027;
+    }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
-    font-family: "Noto Sans KR", "Apple SD Gothic Neo", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
-  button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none; letter-spacing: -0.01em; }
+  button { font-family: inherit; color: inherit; border: 0; cursor: pointer; background: none; letter-spacing: inherit; }
   input, textarea, select { font-family: inherit; font-size: calc(16 * var(--u)); }
+  .tap { cursor: pointer; transition: transform .12s, background .12s; }
+  .tap:active { transform: scale(.98); }
 
-  #app { height: 100%; height: 100svh; padding: calc(10 * var(--u)); display: grid; gap: calc(10 * var(--u));
-    grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: minmax(0, 1fr) calc(72 * var(--u)); }
-  .card { background: var(--card); border-radius: calc(20 * var(--u)); padding: calc(14 * var(--u)) calc(16 * var(--u)); min-height: 0; overflow: hidden; position: relative; }
-  .title { font-size: calc(14 * var(--u)); color: var(--dim); margin-bottom: calc(6 * var(--u)); font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
+  #app { height: 100%; height: 100svh; padding: calc(12 * var(--u)); display: grid; gap: calc(10 * var(--u));
+    grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: minmax(0, 1fr) calc(68 * var(--u)); }
+  .card { background: var(--card); border-radius: calc(22 * var(--u)); padding: calc(16 * var(--u)) calc(18 * var(--u)); min-height: 0; overflow: hidden; position: relative; }
+  .title { font-size: calc(15 * var(--u)); color: var(--sub); white-space: nowrap; margin-bottom: calc(8 * var(--u)); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: calc(6 * var(--u)); }
+  .more { font-size: calc(13 * var(--u)); color: var(--dim); font-weight: 600; white-space: nowrap; }
 
   /* 시계·날씨 */
   #clockCard { display: flex; flex-direction: column; }
-  #clock { font-size: calc(66 * var(--u)); font-weight: 300; line-height: 1; letter-spacing: -calc(2 * var(--u)); font-variant-numeric: tabular-nums; }
-  #ampm { font-size: calc(20 * var(--u)); color: var(--dim); margin-right: calc(4 * var(--u)); letter-spacing: 0; }
-  #date { font-size: calc(21 * var(--u)); margin-top: calc(6 * var(--u)); }
-  .wx { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-top: auto; }
-  #wIcon { font-size: calc(42 * var(--u)); line-height: 1; }
-  #wTemp { font-size: calc(40 * var(--u)); font-weight: 600; line-height: 1; }
-  #wDesc { font-size: calc(15 * var(--u)); color: var(--dim); margin-top: calc(4 * var(--u)); }
+  #clock { font-size: calc(52 * var(--u)); font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: calc(-2 * var(--u)); font-variant-numeric: tabular-nums; }
+  #ampm { font-size: calc(18 * var(--u)); color: var(--dim); margin-right: calc(5 * var(--u)); letter-spacing: 0; font-weight: 600; }
+  #date { font-size: calc(17 * var(--u)); margin-top: calc(6 * var(--u)); color: var(--sub); font-weight: 600; }
+  #wxBtn { margin-top: auto; margin-bottom: calc(-4 * var(--u)); background: var(--card2); border-radius: calc(18 * var(--u)); padding: calc(12 * var(--u)) calc(14 * var(--u)); }
+  #wxBtn:active { background: var(--line); }
+  .wx { display: flex; align-items: center; gap: calc(10 * var(--u)); }
+  .wxTxt { flex: 1; min-width: 0; }
+  .wx .more { align-self: flex-start; }
+  #wIcon { font-size: calc(34 * var(--u)); line-height: 1; }
+  #wTemp { font-size: calc(30 * var(--u)); font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: calc(-1 * var(--u)); }
+  #wTemp small { font-size: calc(14 * var(--u)); color: var(--dim); font-weight: 600; letter-spacing: 0; margin-left: calc(4 * var(--u)); }
+  #wDesc { font-size: calc(14 * var(--u)); color: var(--sub); margin-top: calc(4 * var(--u)); font-weight: 500; line-height: 1.35; }
   .pm { display: flex; gap: calc(6 * var(--u)); margin-top: calc(10 * var(--u)); flex-wrap: wrap; }
-  .chip { font-size: calc(15 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: calc(99 * var(--u)); background: var(--card2); font-weight: 600; }
-  #umbrella { margin-top: calc(8 * var(--u)); font-size: calc(16 * var(--u)); color: var(--yellow); font-weight: 600; display: none; }
+  .chip { font-size: calc(13 * var(--u)); padding: calc(4 * var(--u)) calc(9 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--card); font-weight: 700; }
+  #umbrella { margin-top: calc(8 * var(--u)); font-size: calc(14 * var(--u)); color: var(--orange); font-weight: 700; display: none; }
 
   /* 사진 */
-  #photoCard { padding: 0; background: #0c0d10; }
+  #photoCard { padding: 0; background: var(--photoBg); }
   .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
   .ph.on { opacity: 1; }
   #photoEmpty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
-    color: var(--dim); font-size: calc(16 * var(--u)); text-align: center; gap: calc(8 * var(--u)); }
+    color: var(--dim); font-size: calc(16 * var(--u)); font-weight: 600; text-align: center; gap: calc(8 * var(--u)); }
 
   /* 오른쪽 */
   #right { display: flex; flex-direction: column; gap: calc(10 * var(--u)); min-height: 0; }
-  #ddayCard { flex: 0 0 auto; padding-bottom: calc(10 * var(--u)); }
-  .dd { display: flex; justify-content: space-between; align-items: center; font-size: calc(17 * var(--u)); padding: calc(2 * var(--u)) 0; gap: calc(8 * var(--u)); }
+  #ddayCard { flex: 0 0 auto; padding-bottom: calc(12 * var(--u)); }
+  #ddayCard:active { background: var(--card2); }
+  .dd { display: flex; justify-content: space-between; align-items: center; font-size: calc(16 * var(--u)); font-weight: 600; padding: calc(3 * var(--u)) 0; gap: calc(8 * var(--u)); }
   .dd .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dd .d { font-weight: 700; color: var(--accent); white-space: nowrap; }
-  .dd .d.today { color: var(--red); }
+  .bd { font-weight: 700; font-size: calc(13 * var(--u)); white-space: nowrap; color: var(--accent); background: var(--accentSoft);
+    padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(7 * var(--u)); }
+  .bd.today { color: var(--red); background: var(--redSoft); }
+  .bd.past { color: var(--dim); background: var(--card); }
   #transitCard { flex: 1; display: flex; flex-direction: column; }
   #transit { overflow-y: auto; flex: 1; display: flex; flex-direction: column; }
   #trList { flex: 1; }
-  .trGo { flex: 1; width: 100%; min-height: calc(60 * var(--u)); background: var(--card2); border-radius: calc(16 * var(--u)); color: var(--accent);
-    font-size: calc(22 * var(--u)); font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); }
+  .trGo { flex: 1; width: 100%; min-height: calc(60 * var(--u)); background: var(--accentSoft); border-radius: calc(16 * var(--u)); color: var(--accent);
+    font-size: calc(20 * var(--u)); font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); }
   .trGo:active { transform: scale(.98); }
-  .trGo small { font-size: calc(13 * var(--u)); color: var(--dim); font-weight: 400; }
-  #trStop { background: var(--card2); border-radius: 99px; padding: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(12 * var(--u)); font-weight: 700; margin-left: calc(6 * var(--u)); }
-  .stop { margin-bottom: calc(8 * var(--u)); }
-  .stop h4 { font-size: calc(15 * var(--u)); color: var(--dim); font-weight: 600; margin-bottom: calc(2 * var(--u)); }
-  .arr { display: grid; grid-template-columns: auto 1fr; gap: calc(10 * var(--u)); font-size: calc(17 * var(--u)); padding: calc(3 * var(--u)) 0; align-items: baseline; }
-  .arr b { color: var(--blue); min-width: calc(44 * var(--u)); }
-  .arr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .arr .soon { color: var(--green); font-weight: 700; }
+  .trGo small { font-size: calc(13 * var(--u)); color: var(--sub); font-weight: 500; }
+  #trStop { background: var(--card2); color: var(--sub); border-radius: calc(8 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); font-size: calc(12 * var(--u)); font-weight: 700; margin-left: calc(6 * var(--u)); }
+  #trUpd { font-size: calc(12 * var(--u)); font-weight: 500; color: var(--dim); }
+  .stop { margin-bottom: calc(10 * var(--u)); }
+  .stop h4 { font-size: calc(13 * var(--u)); color: var(--dim); font-weight: 700; margin-bottom: calc(2 * var(--u)); }
+  .arr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(8 * var(--u)); align-items: center; padding: calc(5 * var(--u)) 0; font-size: calc(16 * var(--u)); }
+  .badge { min-width: calc(44 * var(--u)); text-align: center; padding: calc(3 * var(--u)) calc(7 * var(--u)); border-radius: calc(7 * var(--u));
+    background: var(--accentSoft); color: var(--accent); font-weight: 800; font-size: calc(14 * var(--u)); white-space: nowrap; }
+  .badge.line { color: #fff; }
+  .arr .sub { color: var(--dim); font-size: calc(13 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arr .t { font-weight: 700; white-space: nowrap; }
+  .arr .t.soon { color: var(--red); }
   .muted { color: var(--dim); font-size: calc(15 * var(--u)); }
 
   /* 하단 버튼 */
   #dock { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; gap: calc(10 * var(--u)); }
-  #btnMic { background: var(--accent); color: #241a0f; }
-  #btnMic:active { background: #ffcf9a; }
+  .big { background: var(--card); border-radius: calc(20 * var(--u)); font-size: calc(20 * var(--u)); font-weight: 700; display: flex;
+    align-items: center; justify-content: center; gap: calc(8 * var(--u)); transition: transform .12s, background .12s; }
+  .big:active { background: var(--line); transform: scale(.97); }
+  #btnMic { background: var(--accent); color: var(--onAccent); }
+  #btnMic:active { background: var(--accentPress); }
+  #btnTimer.running { color: var(--accent); }
+
   /* 음성 */
-  #voice { position: fixed; inset: 0; z-index: 35; background: rgba(10,11,15,.94); display: none; flex-direction: column;
+  #voice { position: fixed; inset: 0; z-index: 35; background: var(--bg); display: none; flex-direction: column;
     align-items: center; justify-content: center; gap: calc(10 * var(--u)); padding: calc(16 * var(--u)); text-align: center; }
   #voice.open { display: flex; }
-  #vMic { width: calc(84 * var(--u)); height: calc(84 * var(--u)); border-radius: 50%; background: var(--accent); font-size: calc(40 * var(--u)); display: flex;
+  #vMic { width: calc(84 * var(--u)); height: calc(84 * var(--u)); border-radius: 50%; background: var(--accent); font-size: calc(38 * var(--u)); display: flex;
     align-items: center; justify-content: center; }
   #voice.listening #vMic { animation: micPulse 1.2s infinite; }
-  @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(255,184,107,.6); } 100% { box-shadow: 0 0 0 calc(36 * var(--u)) rgba(255,184,107,0); } }
+  @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(49,130,246,.5); } 100% { box-shadow: 0 0 0 calc(36 * var(--u)) rgba(49,130,246,0); } }
   #vStatus { font-size: calc(26 * var(--u)); font-weight: 700; }
   #vHeard { font-size: calc(22 * var(--u)); color: var(--dim); min-height: calc(30 * var(--u)); }
   #vReply { font-size: calc(24 * var(--u)); color: var(--accent); font-weight: 700; min-height: calc(32 * var(--u)); max-width: calc(760 * var(--u)); line-height: 1.4; }
   #vHelp { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); justify-content: center; max-width: calc(760 * var(--u)); }
-  #vHelp span { background: var(--card); border-radius: calc(99 * var(--u)); padding: calc(5 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); color: var(--dim); }
-  .big { background: var(--card); border-radius: calc(18 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 700; display: flex;
-    align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
-  .big:active { background: var(--card2); transform: scale(.98); }
-  #btnTimer.running { color: var(--accent); }
+  #vHelp span { background: var(--card); border-radius: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); color: var(--sub); font-weight: 600; }
 
-  /* 시트(팝업) */
-  .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: none; flex-direction: column; padding: calc(14 * var(--u)); gap: calc(12 * var(--u)); }
+  /* 시트(전체 화면) */
+  .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: none; flex-direction: column; padding: calc(14 * var(--u)) calc(16 * var(--u)); gap: calc(12 * var(--u)); }
   .sheet.open { display: flex; }
   .sheetHead { display: flex; justify-content: space-between; align-items: center; }
-  .sheetHead h2 { font-size: calc(26 * var(--u)); }
-  .close { background: var(--card2); border-radius: calc(14 * var(--u)); font-size: calc(20 * var(--u)); padding: calc(10 * var(--u)) calc(22 * var(--u)); font-weight: 700; }
+  .sheetHead h2 { font-size: calc(24 * var(--u)); font-weight: 700; }
+  .close { background: var(--card2); color: var(--sub); border-radius: calc(12 * var(--u)); font-size: calc(17 * var(--u)); padding: calc(9 * var(--u)) calc(18 * var(--u)); font-weight: 700; }
+  .sheet .close { background: var(--card); }
+  .close:active { background: var(--line); }
   .sheetBody { flex: 1; overflow-y: auto; min-height: 0; }
 
+  /* 팝업(가운데 카드) */
+  .modal { position: fixed; inset: 0; z-index: 25; background: var(--scrim); display: none; align-items: center; justify-content: center; padding: calc(12 * var(--u)); }
+  .modal.open { display: flex; animation: fadeIn .18s ease-out; }
+  .modalCard { background: var(--card); border-radius: calc(26 * var(--u)); width: min(100%, calc(770 * var(--u))); height: 100%;
+    padding: calc(18 * var(--u)) calc(20 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); animation: popIn .22s cubic-bezier(.2,.8,.2,1); }
+  .modalHead { display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--u)); }
+  .modalHead h2 { font-size: calc(22 * var(--u)); font-weight: 700; display: flex; align-items: baseline; gap: calc(8 * var(--u)); }
+  .modalHead h2 small { font-size: calc(14 * var(--u)); color: var(--dim); font-weight: 600; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(calc(12 * var(--u))) scale(.98); } }
+
+  /* 달력 */
+  .cal { display: grid; grid-template-columns: 1.55fr 1fr; gap: calc(16 * var(--u)); flex: 1; min-height: 0; }
+  .calMain { display: flex; flex-direction: column; min-height: 0; }
+  .calNav { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+  .navBtn { width: calc(38 * var(--u)); height: calc(38 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--card2); color: var(--sub);
+    font-size: calc(20 * var(--u)); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .navBtn:active, .todayBtn:active { background: var(--line); }
+  .todayBtn { height: calc(38 * var(--u)); padding: 0 calc(14 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--card2); color: var(--sub); font-size: calc(15 * var(--u)); font-weight: 700; }
+  .wk { display: grid; grid-template-columns: repeat(7, 1fr); font-size: calc(13 * var(--u)); color: var(--dim); font-weight: 600; text-align: center; margin: calc(8 * var(--u)) 0 calc(2 * var(--u)); }
+  .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); flex: 1; min-height: 0; }
+  .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); border-radius: calc(12 * var(--u));
+    font-size: calc(16 * var(--u)); font-weight: 600; min-height: 0; }
+  .cell .num { width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .wk .sun, .cell.sun .num { color: var(--red); }
+  .wk .sat, .cell.sat .num { color: var(--accent); }
+  .cell.sel { background: var(--card2); }
+  .cell.today .num { background: var(--accent); color: var(--onAccent); }
+  .cell .dot { width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: var(--orange); }
+  .cell .dot.none { visibility: hidden; }
+  .calSide { background: var(--card2); border-radius: calc(18 * var(--u)); padding: calc(14 * var(--u)); overflow-y: auto; min-height: 0; }
+  .calSide h4 { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--sub); margin-bottom: calc(4 * var(--u)); }
+  .calSide h4.mt { margin-top: calc(14 * var(--u)); padding-top: calc(12 * var(--u)); border-top: 1px solid var(--line); }
+  .ev { display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(6 * var(--u)) 0; width: 100%; text-align: left; font-size: calc(16 * var(--u)); font-weight: 600; }
+  .ev .dt { font-size: calc(13 * var(--u)); color: var(--dim); min-width: calc(34 * var(--u)); }
+  .ev .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev .nm small { font-size: calc(11 * var(--u)); color: var(--dim); font-weight: 600; }
+
+  /* 주간 날씨 */
+  .wkSum { font-size: calc(15 * var(--u)); color: var(--sub); font-weight: 600; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(6 * var(--u)); flex: 1; min-height: 0; }
+  .wd { border-radius: calc(18 * var(--u)); display: flex; flex-direction: column; align-items: center; padding: calc(12 * var(--u)) calc(4 * var(--u)); gap: calc(3 * var(--u)); min-height: 0; }
+  .wd.today { background: var(--accentSoft); }
+  .wd .dn { font-size: calc(17 * var(--u)); font-weight: 700; }
+  .wd.sun .dn { color: var(--red); }
+  .wd.sat .dn { color: var(--accent); }
+  .wd .dt { font-size: calc(12 * var(--u)); color: var(--dim); font-weight: 600; }
+  .wd .ic { font-size: calc(32 * var(--u)); line-height: 1.15; margin-top: calc(4 * var(--u)); }
+  .wd .rp { font-size: calc(13 * var(--u)); font-weight: 700; color: var(--accent); min-height: calc(17 * var(--u)); }
+  .wd .hi { font-size: calc(19 * var(--u)); font-weight: 700; }
+  .wd .lo { font-size: calc(16 * var(--u)); font-weight: 600; color: var(--dim); }
+  .wd .bar { flex: 1; width: calc(8 * var(--u)); position: relative; background: var(--card2); border-radius: 99px; min-height: calc(24 * var(--u)); margin: calc(3 * var(--u)) 0; }
+  .wd.today .bar { background: var(--card); }
+  .wd .bar i { position: absolute; left: 0; right: 0; border-radius: 99px; background: linear-gradient(to bottom, var(--orange), var(--accent)); }
+
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(200 * var(--u)), 1fr)); gap: calc(10 * var(--u)); }
-  .tile { background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(18 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 700; text-align: left; min-height: calc(84 * var(--u)); }
-  .tile:active { background: var(--card2); }
-  .tile small { display: block; font-size: calc(14 * var(--u)); color: var(--dim); font-weight: 400; margin-top: calc(4 * var(--u)); }
+  .tile { background: var(--card); border-radius: calc(20 * var(--u)); padding: calc(18 * var(--u)); font-size: calc(21 * var(--u)); font-weight: 700; text-align: left; min-height: calc(84 * var(--u)); }
+  .tile:active { background: var(--line); }
+  .tile small { display: block; font-size: calc(14 * var(--u)); color: var(--dim); font-weight: 500; margin-top: calc(4 * var(--u)); }
 
   /* 타이머 */
-  #tDisp { font-size: calc(96 * var(--u)); font-weight: 300; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  #tDisp { font-size: calc(96 * var(--u)); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.1; letter-spacing: calc(-3 * var(--u)); }
   .row { display: flex; gap: calc(10 * var(--u)); flex-wrap: wrap; justify-content: center; margin-top: calc(12 * var(--u)); }
-  .pill { background: var(--card); border-radius: calc(16 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 700; padding: calc(16 * var(--u)) calc(22 * var(--u)); min-width: calc(96 * var(--u)); }
-  .pill:active { background: var(--card2); }
-  .pill.warn { background: #3a2226; color: var(--red); }
+  .pill { background: var(--card); border-radius: calc(16 * var(--u)); font-size: calc(21 * var(--u)); font-weight: 700; padding: calc(16 * var(--u)) calc(22 * var(--u)); min-width: calc(96 * var(--u)); }
+  .pill:active { background: var(--line); }
+  .pill.primary { background: var(--accent); color: var(--onAccent); }
+  .pill.warn { background: var(--redSoft); color: var(--red); }
 
   /* 알람 */
-  .alarmAdd { background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(14 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(10 * var(--u)); align-items: center; }
-  .alarmAdd input[type=time] { font-size: calc(30 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); border-radius: calc(12 * var(--u)); border: 0; background: var(--card2); color: var(--text); }
-  .alarmAdd input[type=text] { font-size: calc(18 * var(--u)); padding: calc(10 * var(--u)); border-radius: calc(12 * var(--u)); border: 0; background: var(--card2); color: var(--text); flex: 1; min-width: calc(120 * var(--u)); }
+  .alarmAdd { background: var(--card); border-radius: calc(20 * var(--u)); padding: calc(14 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(10 * var(--u)); align-items: center; }
+  .alarmAdd input[type=time] { font-size: calc(28 * var(--u)); font-weight: 700; padding: calc(6 * var(--u)) calc(10 * var(--u)); border-radius: calc(12 * var(--u)); border: 0; background: var(--card2); color: var(--text); }
+  .alarmAdd input[type=text] { font-size: calc(17 * var(--u)); padding: calc(10 * var(--u)); border-radius: calc(12 * var(--u)); border: 0; background: var(--card2); color: var(--text); flex: 1; min-width: calc(120 * var(--u)); }
   .days { display: flex; gap: calc(6 * var(--u)); }
-  .day { width: calc(42 * var(--u)); height: calc(42 * var(--u)); border-radius: 50%; background: var(--card2); font-size: calc(17 * var(--u)); font-weight: 700; }
-  .day.on { background: var(--accent); color: #241a0f; }
-  .alarm { display: flex; align-items: center; gap: calc(14 * var(--u)); background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); margin-top: calc(10 * var(--u)); }
-  .alarm .t { font-size: calc(38 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .day { width: calc(42 * var(--u)); height: calc(42 * var(--u)); border-radius: 50%; background: var(--card2); color: var(--sub); font-size: calc(16 * var(--u)); font-weight: 700; }
+  .day.on { background: var(--accent); color: var(--onAccent); }
+  .alarm { display: flex; align-items: center; gap: calc(14 * var(--u)); background: var(--card); border-radius: calc(20 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); margin-top: calc(10 * var(--u)); }
+  .alarm .t { font-size: calc(34 * var(--u)); font-weight: 700; font-variant-numeric: tabular-nums; }
   .alarm.off .t, .alarm.off .info { opacity: .4; }
-  .alarm .info { flex: 1; font-size: calc(16 * var(--u)); color: var(--dim); }
-  .alarm .info b { color: var(--text); font-size: calc(18 * var(--u)); display: block; }
-  .toggle { font-size: calc(18 * var(--u)); font-weight: 700; padding: calc(10 * var(--u)) calc(16 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--card2); }
-  .toggle.on { background: var(--green); color: #0d2417; }
-  .del { font-size: calc(20 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); background: #3a2226; color: var(--red); }
+  .alarm .info { flex: 1; font-size: calc(15 * var(--u)); color: var(--dim); }
+  .alarm .info b { color: var(--text); font-size: calc(17 * var(--u)); display: block; }
+  .toggle { font-size: calc(16 * var(--u)); font-weight: 700; padding: calc(10 * var(--u)) calc(16 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--card2); color: var(--sub); }
+  .toggle.on { background: var(--accent); color: var(--onAccent); }
+  .del { font-size: calc(18 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--redSoft); color: var(--red); }
 
   /* 울림 */
-  #ring { position: fixed; inset: 0; z-index: 50; background: #2b1a12; display: none; flex-direction: column;
+  #ring { position: fixed; inset: 0; z-index: 50; background: var(--card); display: none; flex-direction: column;
     align-items: center; justify-content: center; gap: calc(16 * var(--u)); animation: ringbg 1s infinite; }
   #ring.open { display: flex; }
-  @keyframes ringbg { 50% { background: #4a2a17; } }
-  #ringTitle { font-size: calc(40 * var(--u)); font-weight: 800; }
-  #ringTime { font-size: calc(88 * var(--u)); font-weight: 300; }
-  #ring .row button { font-size: calc(30 * var(--u)); padding: calc(22 * var(--u)) calc(40 * var(--u)); border-radius: calc(22 * var(--u)); font-weight: 800; }
-  #ringOff { background: var(--accent); color: #241a0f; }
-  #ringSnooze { background: rgba(255,255,255,.12); }
+  @keyframes ringbg { 50% { background: var(--accentSoft); } }
+  #ringTitle { font-size: calc(38 * var(--u)); font-weight: 800; }
+  #ringTime { font-size: calc(88 * var(--u)); font-weight: 700; letter-spacing: calc(-3 * var(--u)); }
+  #ring .row button { font-size: calc(28 * var(--u)); padding: calc(22 * var(--u)) calc(40 * var(--u)); border-radius: calc(22 * var(--u)); font-weight: 800; }
+  #ringOff { background: var(--accent); color: var(--onAccent); }
+  #ringSnooze { background: var(--card2); color: var(--sub); }
 
   /* 액자 모드 */
   #frame { position: fixed; inset: 0; z-index: 30; background: #000; display: none; }
   #frame.open { display: block; }
-  #frameInfo { position: absolute; left: calc(24 * var(--u)); bottom: calc(20 * var(--u)); text-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.8); }
-  #frameClock { font-size: calc(64 * var(--u)); font-weight: 300; line-height: 1; }
-  #frameDate { font-size: calc(20 * var(--u)); margin-top: calc(4 * var(--u)); }
+  #frameInfo { position: absolute; left: calc(24 * var(--u)); bottom: calc(20 * var(--u)); color: #fff; text-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.8); }
+  #frameClock { font-size: calc(64 * var(--u)); font-weight: 700; line-height: 1; letter-spacing: calc(-2 * var(--u)); }
+  #frameDate { font-size: calc(20 * var(--u)); margin-top: calc(4 * var(--u)); font-weight: 600; }
 
   /* 기타 */
   #night { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 2s; }
-  #tapHint { position: fixed; top: calc(10 * var(--u)); left: 50%; transform: translateX(-50%); z-index: 45; background: var(--accent); color: #241a0f;
-    font-weight: 700; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: calc(99 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
+  #tapHint { position: fixed; top: calc(10 * var(--u)); left: 50%; transform: translateX(-50%); z-index: 45; background: var(--accent); color: var(--onAccent);
+    font-weight: 700; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
   #gear { position: fixed; right: 0; top: 0; width: calc(48 * var(--u)); height: calc(48 * var(--u)); opacity: .3; font-size: calc(20 * var(--u)); background: none; z-index: 15;
     touch-action: none; -webkit-touch-callout: none; transition: opacity .2s, transform 1.5s; }
   #gear.hold { opacity: 1; transform: rotate(180deg) scale(1.3); }
-  #gearToast { position: fixed; top: calc(52 * var(--u)); right: calc(10 * var(--u)); z-index: 46; background: var(--card2); color: var(--text);
-    font-weight: 700; padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
+  #gearToast { position: fixed; top: calc(52 * var(--u)); right: calc(10 * var(--u)); z-index: 46; background: var(--toast); color: var(--onToast);
+    font-weight: 600; padding: calc(10 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(15 * var(--u)); display: none; }
 
   /* 설정 */
-  .set { background: var(--card); border-radius: calc(16 * var(--u)); padding: calc(14 * var(--u)); margin-bottom: calc(10 * var(--u)); }
-  .set h3 { font-size: calc(17 * var(--u)); margin-bottom: calc(4 * var(--u)); }
+  .set { background: var(--card); border-radius: calc(18 * var(--u)); padding: calc(16 * var(--u)); margin-bottom: calc(10 * var(--u)); }
+  .set h3 { font-size: calc(17 * var(--u)); font-weight: 700; margin-bottom: calc(4 * var(--u)); }
   .set p { font-size: calc(13 * var(--u)); color: var(--dim); margin-bottom: calc(8 * var(--u)); line-height: 1.5; }
-  .set input, .set textarea, .set select { width: 100%; background: var(--card2); border: calc(1 * var(--u)) solid var(--line); color: var(--text);
-    border-radius: calc(10 * var(--u)); padding: calc(9 * var(--u)) calc(10 * var(--u)); margin-bottom: calc(6 * var(--u)); -webkit-user-select: text; user-select: text; }
+  .set code { background: var(--card2); border-radius: calc(4 * var(--u)); padding: 0 calc(4 * var(--u)); color: var(--sub); }
+  .set input, .set textarea, .set select { width: 100%; background: var(--card2); border: 0; color: var(--text);
+    border-radius: calc(12 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)); margin-bottom: calc(6 * var(--u)); -webkit-user-select: text; user-select: text; }
+  .set input:focus, .set textarea:focus, .set select:focus { outline: none; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--accent); }
   .set textarea { min-height: calc(84 * var(--u)); font-family: ui-monospace, monospace; font-size: calc(14 * var(--u)); }
   .set .two { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: calc(6 * var(--u)); }
-  .sbtn { background: var(--card2); border-radius: calc(10 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 600; margin: calc(2 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)) 0; }
-  .sbtn.primary { background: var(--accent); color: #241a0f; }
+  .sbtn { background: var(--card2); color: var(--sub); border-radius: calc(12 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 700; margin: calc(2 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)) 0; }
+  .sbtn:active { background: var(--line); }
+  .sbtn.primary { background: var(--accent); color: var(--onAccent); }
+  .sbtn.primary:active { background: var(--accentPress); }
+  #setErr { display: none; background: var(--redSoft); color: var(--red); border-radius: calc(12 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u));
+    font-size: calc(15 * var(--u)); font-weight: 700; line-height: 1.5; }
 
   /* 세로로 들고 있으면 가로로 돌려달라는 안내 (가로 전용 화면) */
   #rotate { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: none; flex-direction: column;
@@ -183,12 +285,15 @@
   <div class="card" id="clockCard">
     <div id="clock"><span id="ampm"></span><span id="hm">--:--</span></div>
     <div id="date"></div>
-    <div class="wx">
-      <div id="wIcon">·</div>
-      <div><div id="wTemp">--°</div><div id="wDesc">날씨 불러오는 중</div></div>
+    <div id="wxBtn" class="tap" role="button" aria-label="주간 날씨 보기">
+      <div class="wx">
+        <div id="wIcon">·</div>
+        <div class="wxTxt"><div id="wTemp">--°</div><div id="wDesc">날씨 불러오는 중</div></div>
+        <span class="more">주간 ›</span>
+      </div>
+      <div class="pm" id="pm"></div>
+      <div id="umbrella">☂️ 비 소식, 우산 챙기세요</div>
     </div>
-    <div class="pm" id="pm"></div>
-    <div id="umbrella">☂️ 비 소식, 우산 챙기세요</div>
   </div>
 
   <div class="card" id="photoCard">
@@ -197,12 +302,12 @@
   </div>
 
   <div id="right">
-    <div class="card" id="ddayCard">
-      <div class="title"><span>📅 다가오는 날</span></div>
+    <div class="card tap" id="ddayCard" role="button" aria-label="달력 보기">
+      <div class="title"><span>다가오는 날</span><span class="more">달력 ›</span></div>
       <div id="ddays"></div>
     </div>
     <div class="card" id="transitCard">
-      <div class="title"><span>🚌 도착 정보</span><span><span id="trUpd" style="font-size:calc(12 * var(--u));font-weight:400"></span><button id="trStop" hidden>■ 끄기</button></span></div>
+      <div class="title"><span>도착 정보</span><span><span id="trUpd"></span><button id="trStop" hidden>끄기</button></span></div>
       <div id="transit"></div>
     </div>
   </div>
@@ -233,7 +338,7 @@
       <input type="time" id="aTime" value="07:00">
       <div class="days" id="aDays"></div>
       <input type="text" id="aLabel" placeholder="이름">
-      <button class="pill" id="aAdd" style="background:var(--accent);color:#241a0f">추가</button>
+      <button class="pill primary" id="aAdd">추가</button>
     </div>
     <p class="muted" style="margin-top:calc(8 * var(--u))">요일을 안 고르면 한 번만 울려요. 이 화면이 켜져 있을 때만 울리니, 꼭 필요한 알람은 휴대폰 시계 앱도 같이 쓰세요.</p>
     <div id="alarms"></div>
@@ -255,8 +360,8 @@
 
 <!-- 설정 -->
 <div class="sheet" id="sSettings">
-  <div class="sheetHead"><h2>⚙️ 설정 <small style="font-size:calc(12 * var(--u));color:var(--dim);font-weight:400">v2026.11.29-4</small></h2><button class="close" data-close>닫기</button></div>
-  <div id="setErr" style="display:none;background:#3a2226;color:var(--red);border-radius:calc(12 * var(--u));padding:calc(10 * var(--u)) calc(14 * var(--u));font-size:calc(15 * var(--u));font-weight:700;line-height:1.5"></div>
+  <div class="sheetHead"><h2>⚙️ 설정 <small style="font-size:calc(12 * var(--u));color:var(--dim);font-weight:400">v2026.11.29-5</small></h2><button class="close" data-close>닫기</button></div>
+  <div id="setErr"></div>
   <div class="sheetBody" id="setBody">
     <div class="set">
       <h3>📍 날씨 위치</h3>
@@ -295,6 +400,14 @@
       </select>
     </div>
     <div class="set">
+      <h3>🎨 화면 테마</h3>
+      <select id="cTheme">
+        <option value="light">밝게 (기본)</option>
+        <option value="dark">어둡게</option>
+        <option value="auto">폰 설정 따르기</option>
+      </select>
+    </div>
+    <div class="set">
       <h3>🌙 밤에 화면 어둡게</h3>
       <div class="two"><input id="cNightOn" type="time"><input id="cNightOff" type="time"><select id="cNightLevel"><option value="0.6">조금</option><option value="0.8">많이</option><option value="0">안 함</option></select></div>
     </div>
@@ -306,6 +419,39 @@
       <textarea id="cJson" placeholder="여기에 설정 JSON"></textarea>
     </div>
     <button class="sbtn primary" id="cSave" style="width:100%;padding:calc(16 * var(--u));font-size:calc(18 * var(--u))">저장</button>
+  </div>
+</div>
+
+<!-- 달력 팝업 -->
+<div class="modal" id="mCal">
+  <div class="modalCard">
+    <div class="cal">
+      <div class="calMain">
+        <div class="modalHead">
+          <div class="calNav">
+            <button class="navBtn" id="calPrev" aria-label="이전 달">‹</button>
+            <h2 id="calTitle"></h2>
+            <button class="navBtn" id="calNext" aria-label="다음 달">›</button>
+          </div>
+          <button class="todayBtn" id="calToday">오늘</button>
+        </div>
+        <div class="wk"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+        <div class="grid7" id="calGrid"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(10 * var(--u));min-height:0">
+        <div style="display:flex;justify-content:flex-end"><button class="close" data-mclose>닫기</button></div>
+        <div class="calSide" id="calSide" style="flex:1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 주간 날씨 팝업 -->
+<div class="modal" id="mWeek">
+  <div class="modalCard">
+    <div class="modalHead"><h2>주간 날씨 <small id="wkLoc"></small></h2><button class="close" data-mclose>닫기</button></div>
+    <div class="wkSum" id="wkSum"></div>
+    <div class="week" id="week"></div>
   </div>
 </div>
 
@@ -367,6 +513,7 @@ const DEFAULT = {
   openMode: 'brave',
   night: { on: '23:00', off: '06:00', level: 0.6 },
   transitFor: 15,  // 도착정보 버튼을 누르면 몇 분 동안 30초마다 조회할지
+  theme: 'light',  // light | dark | auto(폰 설정 따르기)
   alarms: []    // {id, time:'07:00', days:[1,2..], label, enabled}
 };
 const store = {
@@ -376,6 +523,15 @@ const store = {
 let cfg;
 try { cfg = Object.assign({}, DEFAULT, JSON.parse(store.get('momPanel') || '{}')); } catch (e) { cfg = Object.assign({}, DEFAULT); }
 const save = () => store.set('momPanel', JSON.stringify(cfg));
+
+/* ================= 테마 ================= */
+function applyTheme() {
+  document.documentElement.dataset.theme = ['light', 'dark', 'auto'].includes(cfg.theme) ? cfg.theme : 'light';
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta && bg) meta.content = bg;
+}
+applyTheme();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
 
 /* ================= 소리 ================= */
 let ac = null;
@@ -450,19 +606,22 @@ const pmGrade = (v, kind) => {
   const t = kind === 'pm10' ? [30, 80, 150] : [15, 35, 75];
   return v <= t[0] ? ['좋음', 'var(--green)'] : v <= t[1] ? ['보통', 'var(--blue)'] : v <= t[2] ? ['나쁨', 'var(--yellow)'] : ['매우나쁨', 'var(--red)'];
 };
-let wxData = null, trData = [];
+let wxData = null, wxWeek = null, trData = [];
 async function loadWeather() {
   const { lat, lon, name } = cfg.loc;
   try {
     const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code` +
-      `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`).then(r => r.json());
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`).then(r => r.json());
+    const d = w.daily;
+    wxWeek = { time: d.time, code: d.weather_code, max: d.temperature_2m_max.map(Math.round), min: d.temperature_2m_min.map(Math.round),
+      rain: d.precipitation_probability_max.map(v => v == null ? 0 : v) };
     const [icon, desc] = WMO[w.current.weather_code] || ['🌡', ''];
     $('wIcon').textContent = icon;
-    $('wTemp').textContent = Math.round(w.current.temperature_2m) + '°';
-    $('wDesc').innerHTML = `${esc(desc)} · ${Math.round(w.daily.temperature_2m_min[0])}°/${Math.round(w.daily.temperature_2m_max[0])}°<br><span style="font-size:calc(13 * var(--u))">${esc(name)}</span>`;
-    $('umbrella').style.display = w.daily.precipitation_probability_max[0] >= 50 ? 'block' : 'none';
-    wxData = { desc, temp: Math.round(w.current.temperature_2m), min: Math.round(w.daily.temperature_2m_min[0]),
-      max: Math.round(w.daily.temperature_2m_max[0]), rain: w.daily.precipitation_probability_max[0], pm: null };
+    $('wTemp').innerHTML = `${Math.round(w.current.temperature_2m)}°<small>${wxWeek.min[0]}°/${wxWeek.max[0]}°</small>`;
+    $('wDesc').textContent = `${desc} · ${name}`;
+    $('umbrella').style.display = wxWeek.rain[0] >= 50 ? 'block' : 'none';
+    wxData = { desc, temp: Math.round(w.current.temperature_2m), min: wxWeek.min[0], max: wxWeek.max[0], rain: wxWeek.rain[0], pm: null };
+    if ($('mWeek').classList.contains('open')) renderWeek();
   } catch (e) { $('wDesc').textContent = '날씨를 불러오지 못했어요'; }
   try {
     const a = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5&timezone=auto`).then(r => r.json());
@@ -485,9 +644,92 @@ function ddayList() {
 function renderDdays() {
   const items = ddayList().slice(0, 3);
   $('ddays').innerHTML = items.length ? items.map(x =>
-    `<div class="dd"><span class="n">${esc(x.name)}</span><span class="d ${x.days === 0 ? 'today' : ''}">${x.days === 0 ? '오늘!' : 'D-' + x.days}</span></div>`
+    `<div class="dd"><span class="n">${esc(x.name)}</span><span class="bd ${x.days === 0 ? 'today' : ''}">${x.days === 0 ? '오늘' : 'D-' + x.days}</span></div>`
   ).join('') : '<div class="muted">설정에서 생일·약속을 넣어보세요</div>';
 }
+
+/* ================= 팝업 (달력·주간 날씨) ================= */
+function openModal(id) { closeModals(); $(id).classList.add('open'); }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-mclose]')) m.classList.remove('open'); }));
+
+/* ---- 달력: 다가오는 날 카드를 누르면 열림 ---- */
+let calY, calM, calSel;
+function eventsInMonth(y, m) {   // m: 0~11
+  const out = [];
+  cfg.ddays.forEach(d => {
+    const [yy, mm, dd] = d.date.split('-').map(Number);
+    if (mm - 1 !== m || (!d.yearly && yy !== y)) return;
+    const t = new Date(y, m, dd);
+    if (t.getMonth() !== m) return;   // 2월 29일 매년 → 평년엔 표시 안 함
+    out.push({ name: d.name, date: t, day: dd, yearly: d.yearly });
+  });
+  return out.sort((a, b) => a.day - b.day);
+}
+function ddBadge(date) {
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const n = Math.round((date - t0) / 86400000);
+  return n === 0 ? '<span class="bd today">오늘</span>' : n > 0 ? `<span class="bd">D-${n}</span>` : `<span class="bd past">지남</span>`;
+}
+function evRow(e, withDate) {
+  return `<button class="ev" data-day="${e.day}">${withDate ? `<span class="dt">${e.day}일</span>` : ''}` +
+    `<span class="nm">${esc(e.name)}${e.yearly ? ' <small>매년</small>' : ''}</span>${ddBadge(e.date)}</button>`;
+}
+function openCal() { const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = t.getDate(); renderCal(); openModal('mCal'); }
+function moveCal(step) {
+  const t = new Date(calY, calM + step, 1), now = new Date();
+  calY = t.getFullYear(); calM = t.getMonth();
+  calSel = calY === now.getFullYear() && calM === now.getMonth() ? now.getDate() : 1;
+  renderCal();
+}
+function renderCal() {
+  const now = new Date(), lead = new Date(calY, calM, 1).getDay(), days = new Date(calY, calM + 1, 0).getDate();
+  const evs = eventsInMonth(calY, calM), byDay = {};
+  evs.forEach(e => (byDay[e.day] = byDay[e.day] || []).push(e));
+  const thisMonth = now.getFullYear() === calY && now.getMonth() === calM;
+  $('calTitle').textContent = `${calY}년 ${calM + 1}월`;
+  let html = '<div></div>'.repeat(lead);
+  for (let d = 1; d <= days; d++) {
+    const dow = (lead + d - 1) % 7;
+    const cls = ['cell', dow === 0 ? 'sun' : dow === 6 ? 'sat' : '', thisMonth && d === now.getDate() ? 'today' : '', d === calSel ? 'sel' : ''].join(' ');
+    html += `<button class="${cls}" data-day="${d}"><span class="num">${d}</span><span class="dot ${byDay[d] ? '' : 'none'}"></span></button>`;
+  }
+  $('calGrid').style.gridTemplateRows = `repeat(${Math.ceil((lead + days) / 7)}, minmax(0, 1fr))`;
+  $('calGrid').innerHTML = html;
+  const sel = byDay[calSel] || [];
+  $('calSide').innerHTML = `<h4>${calM + 1}월 ${calSel}일 ${DAYS[new Date(calY, calM, calSel).getDay()]}요일</h4>` +
+    (sel.length ? sel.map(e => evRow(e, false)).join('') : '<div class="muted">일정이 없어요</div>') +
+    `<h4 class="mt">${calM + 1}월 일정 ${evs.length}개</h4>` +
+    (evs.length ? evs.map(e => evRow(e, true)).join('') : '<div class="muted">이 달엔 일정이 없어요</div>');
+}
+$('ddayCard').addEventListener('click', openCal);
+$('calPrev').addEventListener('click', () => moveCal(-1));
+$('calNext').addEventListener('click', () => moveCal(1));
+$('calToday').addEventListener('click', () => { const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = t.getDate(); renderCal(); });
+$('mCal').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { calSel = +b.dataset.day; renderCal(); } });
+
+/* ---- 주간 날씨: 날씨 영역을 누르면 열림 ---- */
+function renderWeek() {
+  $('wkLoc').textContent = cfg.loc.name;
+  if (!wxWeek) { $('wkSum').textContent = ''; $('week').innerHTML = '<div class="muted">날씨를 불러오는 중이에요</div>'; return; }
+  const w = wxWeek, hi = Math.max(...w.max), lo = Math.min(...w.min), span = Math.max(1, hi - lo);
+  const label = (i, dow) => i === 0 ? '오늘' : i === 1 ? '내일' : DAYS[dow];
+  const rainy = [];
+  $('week').innerHTML = w.time.map((t, i) => {
+    const [, m, dd] = t.split('-').map(Number), dow = new Date(t + 'T00:00').getDay();
+    if (w.rain[i] >= 50) rainy.push(label(i, dow));
+    const [ic] = WMO[w.code[i]] || ['🌡'];
+    const top = (hi - w.max[i]) / span * 100, h = Math.max(6, (w.max[i] - w.min[i]) / span * 100);
+    return `<div class="wd ${i === 0 ? 'today' : ''} ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}">
+      <div class="dn">${label(i, dow)}</div><div class="dt">${m}/${dd}</div><div class="ic">${ic}</div>
+      <div class="rp">${w.rain[i] >= 20 ? '💧' + w.rain[i] + '%' : ''}</div>
+      <div class="hi">${w.max[i]}°</div><div class="bar"><i style="top:${Math.min(top, 100 - h)}%;height:${h}%"></i></div><div class="lo">${w.min[i]}°</div></div>`;
+  }).join('');
+  $('wkSum').textContent = (wxData ? `지금 ${wxData.temp}° ${wxData.desc} · ` : '') +
+    (rainy.length ? `☂️ 비 소식: ${rainy.join(', ')}` : '이번 주는 비 소식이 없어요');
+}
+function openWeek() { renderWeek(); openModal('mWeek'); }
+$('wxBtn').addEventListener('click', openWeek);
 
 /* ================= 버스·지하철 (Cloudflare Worker 경유) ================= */
 /* 도착정보: 평소엔 API를 부르지 않는다. "도착 정보 보기"를 누르면 설정한 시간(기본 15분) 동안 30초마다 조회하고 자동으로 멈춘다. */
@@ -499,7 +741,7 @@ function startTransit() {
   if (!transitReady()) return renderTransitIdle();
   trUntil = Date.now() + transitFor() * 60 * 1000;
   clearInterval(trTimer); trTimer = setInterval(transitTick, 30 * 1000);
-  $('trStop').hidden = false;
+  $('trStop').hidden = false; $('trStop').textContent = '끄기';
   $('transit').innerHTML = '<div class="muted">불러오는 중…</div>';
   loadTransit();
 }
@@ -530,6 +772,7 @@ async function loadTransit() {
   const collected = [];
   lastTransit = Date.now();
   apiCount(cfg.bus.length, cfg.subway.length);
+  const byEta = (a, b) => (a.eta - b.eta) || 0;   // Infinity끼리는 순서 유지
   const parts = await Promise.all([
     ...cfg.bus.map(async b => {
       try {
@@ -537,11 +780,14 @@ async function loadTransit() {
         if (r.error) throw new Error(r.error);
         let items = r.items || [];
         if (b.routes && b.routes.length) items = items.filter(i => b.routes.includes(i.route));
+        items = items.map(i => Object.assign({}, i, { eta: busEta(i.first) })).sort(byEta);
         const rows = items.slice(0, 6).map(i =>
-          `<div class="arr"><b>${esc(i.route)}</b><span class="${isSoon(i.first) ? 'soon' : ''}">${esc(shortMsg(i.first))}</span></div>`).join('');
-        collected.push({ name: b.name || r.stop, items: items.slice(0, 3).map(i => `${i.route}번 ${shortMsg(i.first).replace(/\s*\(.*\)/, '')}`) });
-        return `<div class="stop"><h4>🚌 ${esc(b.name || r.stop)}</h4>${rows || '<div class="muted">도착 정보 없음</div>'}</div>`;
-      } catch (e) { return `<div class="stop"><h4>🚌 ${esc(b.name)}</h4><div class="muted">불러오지 못했어요</div></div>`; }
+          `<div class="arr"><span class="badge">${esc(i.route)}</span><span class="sub">${esc(busSub(i))}</span>` +
+          `<span class="t ${i.eta <= 180 ? 'soon' : ''}">${esc(busMain(i.first))}</span></div>`).join('');
+        const eta = items.length ? items[0].eta : Infinity;
+        collected.push({ eta, name: b.name || r.stop, items: items.slice(0, 3).map(i => `${i.route}번 ${shortMsg(i.first).replace(/\s*\(.*\)/, '')}`) });
+        return { eta, html: `<div class="stop"><h4>🚌 ${esc(b.name || r.stop)}</h4>${rows || '<div class="muted">도착 정보 없음</div>'}</div>` };
+      } catch (e) { return { eta: Infinity, html: `<div class="stop"><h4>🚌 ${esc(b.name)}</h4><div class="muted">불러오지 못했어요</div></div>` }; }
     }),
     ...cfg.subway.map(async s => {
       try {
@@ -549,20 +795,68 @@ async function loadTransit() {
         if (r.error) throw new Error(r.error);
         let items = r.items || [];
         if (s.line) items = items.filter(i => i.line === s.line);
+        items = items.map(i => Object.assign({}, i, { eta: subwayEta(i.msg) })).sort(byEta);
         const rows = items.slice(0, 6).map(i =>
-          `<div class="arr"><b>${esc(i.line.replace('호선', ''))}</b><span class="${/도착|진입/.test(i.msg) ? 'soon' : ''}">${esc(i.dir)} · ${esc(i.msg)}</span></div>`).join('');
-        collected.push({ name: s.station + '역', items: items.slice(0, 3).map(i => `${i.line} ${i.dir} ${i.msg}`) });
-        return `<div class="stop"><h4>🚇 ${esc(s.station)}역</h4>${rows || '<div class="muted">도착 정보 없음</div>'}</div>`;
-      } catch (e) { return `<div class="stop"><h4>🚇 ${esc(s.station)}역</h4><div class="muted">불러오지 못했어요</div></div>`; }
+          `<div class="arr"><span class="badge line" style="background:${LINE_COLORS[i.line] || 'var(--accent)'}">${esc(i.line.replace(/호선$|선$/, ''))}</span>` +
+          `<span class="sub">${esc(i.dir)}</span><span class="t ${i.eta <= 180 ? 'soon' : ''}">${esc(subwayMsg(i.msg))}</span></div>`).join('');
+        const eta = items.length ? items[0].eta : Infinity;
+        collected.push({ eta, name: s.station + '역', items: items.slice(0, 3).map(i => `${i.line} ${i.dir} ${subwayMsg(i.msg)}`) });
+        return { eta, html: `<div class="stop"><h4>🚇 ${esc(s.station)}역</h4>${rows || '<div class="muted">도착 정보 없음</div>'}</div>` };
+      } catch (e) { return { eta: Infinity, html: `<div class="stop"><h4>🚇 ${esc(s.station)}역</h4><div class="muted">불러오지 못했어요</div></div>` }; }
     })
   ]);
   if (!transitActive()) return;   // 불러오는 사이 끄기를 눌렀으면 화면을 덮어쓰지 않음
-  $('transit').innerHTML = `<div id="trList">${parts.join('')}</div>`;
-  trData = collected;
+  $('transit').innerHTML = `<div id="trList">${parts.sort(byEta).map(p => p.html).join('')}</div>`;
+  trData = collected.sort(byEta);
   const d = new Date(), left = Math.max(1, Math.ceil((trUntil - Date.now()) / 60000));
-  $('trUpd').textContent = `${d.getHours()}:${pad(d.getMinutes())} 기준 · ${left}분 남음`;
+  $('trUpd').textContent = `${d.getHours()}:${pad(d.getMinutes())} 기준`;
+  $('trStop').textContent = `끄기 · ${left}분`;
 }
-const isSoon = m => /곧 도착/.test(m || '') || (/(\d+)분/.test(m || '') && +RegExp.$1 <= 3);
+/* 정렬용: 몇 초 뒤 도착하는지 추정. 출발대기·이미 떠난 열차는 뒤로, 운행종료·알 수 없음은 맨 뒤로 */
+function busEta(m) {
+  m = m || '';
+  if (/곧 도착/.test(m)) return 0;
+  const mm = m.match(/(\d+)분\s*(?:(\d+)초)?/); if (mm) return +mm[1] * 60 + (+mm[2] || 0);
+  const ss = m.match(/(\d+)초/); if (ss) return +ss[1];
+  if (/출발대기|회차/.test(m)) return 1e6;
+  return Infinity;
+}
+function subwayEta(m) {
+  m = m || '';
+  const mm = m.match(/(\d+)분\s*(?:(\d+)초)?/); if (mm) return +mm[1] * 60 + (+mm[2] || 0);
+  const st = m.match(/\[?(\d+)\]?번째\s*전역/); if (st) return +st[1] * 120;
+  if (/전역\s*진입/.test(m)) return 150;
+  if (/전역\s*도착/.test(m)) return 120;
+  if (/전역\s*출발/.test(m)) return 90;
+  if (/도착|진입/.test(m)) return 0;
+  if (/출발/.test(m)) return 1e6;   // 이 역을 이미 떠난 열차
+  return Infinity;
+}
+// "3분12초후[2번째 전]" → 큰 글씨 "3분", 작은 글씨 "2정거장 전 · OO 방면"
+function busMain(m) {
+  if (!m) return '정보 없음';
+  if (/곧 도착/.test(m)) return '곧 도착';
+  const mm = m.match(/(\d+)분/); if (mm) return mm[1] + '분';
+  return m.replace(/\[.*?\]/g, '').trim();
+}
+function busSub(i) {
+  const st = (i.first || '').match(/\[(\d+)번째 전\]/);
+  return [st && st[1] + '정거장 전', i.dir && i.dir + ' 방면'].filter(Boolean).join(' · ');
+}
+// "[3]번째 전역 (중랑)" → "3정거장 전", "군자 진입" → "진입 중"
+function subwayMsg(m) {
+  m = m || '';
+  const mm = m.match(/(\d+)분/); if (mm) return mm[1] + '분';
+  const st = m.match(/\[?(\d+)\]?번째\s*전역/); if (st) return st[1] + '정거장 전';
+  const pv = m.match(/전역\s*(도착|진입|출발)/); if (pv) return '전역 ' + pv[1];
+  if (/진입/.test(m)) return '진입 중';
+  if (/도착/.test(m)) return '도착';
+  if (/출발/.test(m)) return '출발';
+  return m;
+}
+const LINE_COLORS = { '1호선': '#0052A4', '2호선': '#00A84D', '3호선': '#EF7C1C', '4호선': '#00A5DE', '5호선': '#996CAC',
+  '6호선': '#CD7C2F', '7호선': '#747F00', '8호선': '#E6186C', '9호선': '#BDB092', '경의중앙선': '#77C4A3', '공항철도': '#0090D2',
+  '경춘선': '#0C8E72', '수인분당선': '#F5A200', '신분당선': '#D4003B', '우이신설선': '#B0CE18', '서해선': '#8FC31F', '경강선': '#003DA5', 'GTX-A': '#9A6292' };
 // "3분12초후[2번째 전]" → "3분 후 (2정거장 전)"
 function shortMsg(m) {
   if (!m) return '';
@@ -634,7 +928,7 @@ function nextPhoto() {
 }
 
 /* ================= 시트 열고 닫기 ================= */
-function openSheet(id) { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
+function openSheet(id) { closeModals(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $(id).classList.add('open'); }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.sheet').classList.remove('open')));
 
 /* ================= 음악 ================= */
@@ -803,6 +1097,7 @@ function fillSettings() {
   $('cPlaylists').value = cfg.playlists.map(p => `${p.name}|${p.url}`).join('\n');
   $('cOpenMode').value = cfg.openMode;
   $('cNightOn').value = cfg.night.on; $('cNightOff').value = cfg.night.off; $('cNightLevel').value = String(cfg.night.level);
+  $('cTheme').value = cfg.theme || 'light';
 }
 function readSettings() {
   cfg.loc = { name: $('cLocName').value.trim() || '우리 동네', lat: +$('cLat').value || DEFAULT.loc.lat, lon: +$('cLon').value || DEFAULT.loc.lon };
@@ -818,6 +1113,7 @@ function readSettings() {
     .filter(p => p && /^https?:\/\//.test(p.url));
   cfg.openMode = $('cOpenMode').value;
   cfg.night = { on: $('cNightOn').value, off: $('cNightOff').value, level: +$('cNightLevel').value };
+  cfg.theme = $('cTheme').value;
   cfg.transitFor = Math.min(180, Math.max(1, Math.round(+$('cTransitFor').value || DEFAULT.transitFor)));
 }
 function openSettings() { fillSettings(); openSheet('sSettings'); }
@@ -842,7 +1138,7 @@ function saveSettings() {
   $('setErr').innerHTML = errs.map(e => '⚠️ ' + esc(e)).join('<br>');
   $('setErr').style.display = errs.length ? 'block' : 'none';
   if (errs.length) { $('sSettings').classList.add('open'); return; }
-  readSettings(); save(); $('sSettings').classList.remove('open'); refreshAll(); loadPhotos();
+  readSettings(); save(); applyTheme(); $('sSettings').classList.remove('open'); refreshAll(); loadPhotos();
 }
 $('cSave').addEventListener('click', saveSettings);
 // 위쪽 "닫기"로 나가도 입력한 내용이 사라지지 않게 저장한다.
@@ -1053,6 +1349,11 @@ function runCommand(t) {
   // 날씨
   if (has(/날씨|덥|춥|추워|더워|기온|비\s*(와|온|오)|우산|눈\s*(와|온|오)|미세\s*먼지|먼지/)) {
     if (!wxData) return '날씨 정보를 아직 못 가져왔어요.';
+    if (wxWeek && has(/이번\s*주|주간|일주일/)) { openWeek(); return $('wkSum').textContent.replace(/☂️\s*/, '') + '.'; }
+    if (wxWeek && wxWeek.time.length > 1 && has(/내일/)) {
+      const [, d] = WMO[wxWeek.code[1]] || ['', ''];
+      return `내일은 ${d ? d + ', ' : ''}최저 ${wxWeek.min[1]}도, 최고 ${wxWeek.max[1]}도예요.` + (wxWeek.rain[1] >= 50 ? ' 비 올 확률이 높아요.' : '');
+    }
     let a = `지금 ${wxData.temp}도, ${wxData.desc}이에요. 오늘 최저 ${wxData.min}도, 최고 ${wxData.max}도예요.`;
     a += wxData.rain >= 50 ? ' 비 올 확률이 높으니 우산 챙기세요.' : '';
     if (wxData.pm && has(/먼지|공기|마스크/)) a = `미세먼지 ${wxData.pm[0]}, 초미세먼지 ${wxData.pm[1]}이에요.`;
@@ -1061,6 +1362,7 @@ function runCommand(t) {
   }
 
   // 다가오는 날
+  if (has(/달력|캘린더/)) { openCal(); return '달력을 열었어요.'; }
   if (has(/며칠\s*남|남았|디데이|일정|생일|언제야/)) {
     const list = ddayList();
     if (!list.length) return '등록된 날이 없어요.';
@@ -1074,7 +1376,7 @@ function runCommand(t) {
   if (has(/사진|액자/)) { setTimeout(() => $('frame').classList.add('open'), 1500); return '사진 보여드릴게요.'; }
 
   // 닫기
-  if (has(/닫아|처음\s*화면|홈/)) { document.querySelectorAll('.sheet').forEach(x => x.classList.remove('open')); $('frame').classList.remove('open'); return '처음 화면이에요.'; }
+  if (has(/닫아|처음\s*화면|홈/)) { document.querySelectorAll('.sheet').forEach(x => x.classList.remove('open')); closeModals(); $('frame').classList.remove('open'); return '처음 화면이에요.'; }
 
   return null;
 }
